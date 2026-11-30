@@ -6,5 +6,7 @@ export const leadObjectives: readonly LeadObjective[] = [
   { value: "google-ads", label: "Anunciar no Google" },
   { value: "meta-ads", label: "Anunciar nas redes sociais" },
   { value: "site-trafego", label: "Site + tráfego" },
+  { value: "aplicar-orientacao", label: "Aplicar com orientação (curso + revisão + sessão)" },
+  { value: "delegar-implantacao", label: "Delegar implantação de campanha" },
   { value: "nao-sei", label: "Ainda não sei" },
 ];
