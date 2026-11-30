@@ -133,9 +133,79 @@ export function TrafegoPagoLanding() {
         </Container>
       </Section>
 
+      <Section id="modalidades" titleId="trafego-modalidades-titulo">
+        <Container>
+          <div className="max-w-2xl">
+            <p className="text-xs font-medium uppercase tracking-[0.16em] text-cta">Modalidades</p>
+            <h2 id="trafego-modalidades-titulo" className="mt-3 text-[1.85rem] font-semibold leading-[1.15] tracking-tight sm:text-4xl">
+              Aprender, aplicar com orientação ou delegar.
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
+              Educação e atendimento profissional no mesmo ecossistema — com escopos e contratações distintos.
+            </p>
+          </div>
+          <div className="mt-10 grid gap-8 lg:grid-cols-3">
+            <article className="border-t border-border pt-5">
+              <h3 className="text-xl font-semibold tracking-tight">Aprender no meu ritmo</h3>
+              <p className="mt-3 text-sm leading-relaxed text-muted">
+                Curso completo Tráfego Pago na Prática, com três aulas gratuitas e checkout da formação.
+              </p>
+              <p className="mt-4 text-sm font-medium">Fonte de preço: catálogo / admin</p>
+              <p className="mt-5">
+                <TrackedLink
+                  href="/cursos/trafego-pago-na-pratica"
+                  event="cta_click"
+                  params={{ cta_name: "servico_aprender_curso", cta_location: "trafego_modalidades", destination_type: "internal" }}
+                  className={buttonClass("secondary")}
+                >
+                  Ver o curso
+                </TrackedLink>
+              </p>
+            </article>
+            <article className="border-t border-border pt-5">
+              <h3 className="text-xl font-semibold tracking-tight">Aplicar com orientação</h3>
+              <p className="mt-3 text-sm leading-relaxed text-muted">
+                Curso completo, revisão de um plano e sessão de 60 minutos. Contratação por contato.
+              </p>
+              <p className="mt-4 text-sm font-medium">Referência do piloto: R$ 349</p>
+              <p className="mt-5">
+                <TrackedLink
+                  href="#contato"
+                  event="service_interest"
+                  params={{ service_name: "aplicar_orientacao" }}
+                  className={buttonClass("secondary")}
+                >
+                  Solicitar orientação
+                </TrackedLink>
+              </p>
+            </article>
+            <article className="border-t border-border pt-5">
+              <h3 className="text-xl font-semibold tracking-tight">Delegar a implantação</h3>
+              <p className="mt-3 text-sm leading-relaxed text-muted">
+                Planejamento e implantação de campanha de Pesquisa na conta do cliente, com mensuração validada e publicação mediante aprovação.
+              </p>
+              <p className="mt-4 text-sm font-medium">Referência do piloto: R$ 1.490</p>
+              <p className="mt-5">
+                <TrackedLink
+                  href="#contato"
+                  event="service_interest"
+                  params={{ service_name: "delegar_implantacao" }}
+                  className={buttonClass("primary")}
+                >
+                  Solicitar implantação
+                </TrackedLink>
+              </p>
+            </article>
+          </div>
+          <p className="mt-8 max-w-3xl text-sm leading-relaxed text-muted">
+            Verba de mídia, criação de landing page e gestão mensal têm orçamento próprio. Não é obrigatório comprar o curso para contratar serviços.
+          </p>
+        </Container>
+      </Section>
+
       <Section id="por-que" titleId="trafego-porque-titulo">
         <Container className="max-w-3xl">
-          <p className="text-xs font-medium uppercase tracking-[0.16em] text-cta">Alexandre Feio</p>
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-cta">Credenciais</p>
           <h2 id="trafego-porque-titulo" className="mt-3 text-[1.85rem] font-semibold leading-[1.15] tracking-tight sm:text-4xl">
             Desenvolvimento, marketing e produto no mesmo olhar.
           </h2>
@@ -156,9 +226,9 @@ export function TrafegoPagoLanding() {
       <FinalCTA
         selectedService={trafegoPagoService}
         title="Vamos entender onde está o próximo gargalo da sua aquisição?"
-        description="Uma conversa sobre campanha, página e o que já dá para medir."
-        microcopy="Sem compromisso."
-        submitLabel="Falar com Alexandre"
+        description="Uma conversa sobre campanha, página e o que já dá para medir. Informe a modalidade de interesse no formulário."
+        microcopy="Sem compromisso. Sem cobrança automática de serviços."
+        submitLabel="Enviar contato"
       />
     </>
   );
