@@ -27,7 +27,7 @@ export function JsonLd({ data }: { data?: Record<string, unknown> }) {
         name: siteConfig.name,
         alternateName: siteConfig.fullName,
         url: siteConfig.url,
-        image: `${siteConfig.url}/alexandre.jpg`,
+        image: `${siteConfig.url}/logoAF_vert.png`,
         jobTitle: "Gestão de tráfego pago e estrutura de conversão",
         description: siteConfig.seo.description,
         email: siteConfig.contact.email,
