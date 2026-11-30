@@ -15,9 +15,10 @@ test("home posiciona as duas formações e não a landing de um único curso", (
 
   const home = readFileSync(new URL("../src/components/home/CourseHome.tsx", import.meta.url), "utf8");
   const connected = readFileSync(new URL("../src/components/home/ConnectedCourses.tsx", import.meta.url), "utf8");
-  assert.match(home, /HomeHero/);
+  assert.match(home, /ImmersiveHomeHero/);
   assert.match(home, /ConnectedCourses/);
   assert.match(home, /FreeCourseJourney/);
+  assert.match(home, /HomeModalities/);
   assert.match(home, /HomeResults/);
   assert.match(home, /HomeAbout/);
   assert.equal(home.includes("HomeCourseSummaries"), false);

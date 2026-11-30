@@ -1,0 +1,76 @@
+import { AcquisitionLink } from "@/components/analytics/AcquisitionLink";
+import { Container } from "@/components/ui/Container";
+import { buttonClass } from "@/lib/button-styles";
+import { publicHomeCopy } from "@/lib/home/public-home";
+
+const modalities = [
+  {
+    id: "aprender",
+    label: publicHomeCopy.learnLabel,
+    title: "Aprender no meu ritmo",
+    body: "Curso completo com aulas práticas aplicadas ao seu negócio. Três aulas gratuitas para começar.",
+    price: "A partir da formação publicada",
+    cta: { label: "Ver as formações", href: "#formacoes", event: "home_course_path_click" as const, ctaName: "modalidade_aprender" },
+  },
+  {
+    id: "orientacao",
+    label: "APLICAR COM ORIENTAÇÃO",
+    title: "Aplicar com orientação",
+    body: "Curso completo, revisão de um plano e sessão de 60 minutos para tirar a execução do papel.",
+    price: "Referência do piloto: R$ 349",
+    cta: {
+      label: "Solicitar orientação",
+      href: "/trafego-pago#contato",
+      event: "service_from_course_click" as const,
+      ctaName: "modalidade_orientacao",
+    },
+  },
+  {
+    id: "delegar",
+    label: publicHomeCopy.delegateLabel,
+    title: "Delegar a implantação",
+    body: "Planejamento e implantação de campanha de Pesquisa na conta do cliente, com mensuração validada e publicação mediante aprovação.",
+    price: "Referência do piloto: R$ 1.490",
+    cta: {
+      label: "Solicitar implantação",
+      href: "/trafego-pago#contato",
+      event: "service_from_course_click" as const,
+      ctaName: "modalidade_delegar",
+    },
+  },
+] as const;
+
+export function HomeModalities() {
+  return (
+    <section id="modalidades" className="scroll-mt-24 border-t border-border py-16">
+      <Container>
+        <div className="max-w-2xl">
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-cta">Como avançar</p>
+          <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{publicHomeCopy.modalitiesTitle}</h2>
+          <p className="mt-3 text-base leading-relaxed text-muted">{publicHomeCopy.modalitiesSupport}</p>
+        </div>
+        <div className="mt-10 grid gap-6 lg:grid-cols-3">
+          {modalities.map((item) => (
+            <article key={item.id} className="flex min-h-full flex-col border-t border-border pt-5">
+              <p className="text-xs font-medium uppercase tracking-[0.14em] text-cta">{item.label}</p>
+              <h3 className="mt-3 text-xl font-semibold tracking-tight">{item.title}</h3>
+              <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">{item.body}</p>
+              <p className="mt-4 text-sm font-medium">{item.price}</p>
+              <p className="mt-5">
+                <AcquisitionLink
+                  className={buttonClass(item.id === "aprender" ? "primary" : "secondary")}
+                  href={item.cta.href}
+                  event={item.cta.event}
+                  payload={{ cta_name: item.cta.ctaName, scenario: item.id }}
+                >
+                  {item.cta.label}
+                </AcquisitionLink>
+              </p>
+            </article>
+          ))}
+        </div>
+        <p className="mt-8 max-w-3xl text-sm leading-relaxed text-muted">{publicHomeCopy.modalitiesNote}</p>
+      </Container>
+    </section>
+  );
+}

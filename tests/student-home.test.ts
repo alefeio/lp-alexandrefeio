@@ -39,7 +39,7 @@ test("anônimo permanece na home pública e a metadata não muda", () => {
   assert.equal(publicHomeCopy.primaryCta, "Conhecer as formações");
   assert.equal(publicHomeCopy.secondaryCta, "Começar gratuitamente");
   assert.equal(publicHomeMetadata.canonical, "/");
-  assert.equal(publicHomeMetadata.title, "Tráfego e páginas para pequenos negócios");
+  assert.equal(publicHomeMetadata.title, "Educação e soluções digitais para pequenos negócios");
   assert.equal(studentHomeRendering.dynamic, "force-dynamic");
   assert.equal(studentHomeRendering.sharedCache, false);
   const page = readFileSync(new URL("../src/app/(public)/page.tsx", import.meta.url), "utf8");
