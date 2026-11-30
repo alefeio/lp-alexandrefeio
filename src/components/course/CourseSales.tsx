@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { AcquisitionLink } from "@/components/analytics/AcquisitionLink";
 import { ViewEvent } from "@/components/analytics/ViewEvent";
@@ -12,6 +11,7 @@ import type { SalesCourse } from "@/components/course/sales-types";
 import { Container } from "@/components/ui/Container";
 import { buttonClass, navigationLinkClass } from "@/lib/button-styles";
 import { isCommerceEnabled, isProductForSale } from "@/lib/commerce/config";
+import { individualAcquisitionAllowed } from "@/lib/commerce/offer-policy";
 import { courseExperience, TRAFFIC_COURSE_SLUG, type LessonExperience } from "@/lib/learning/course-experience";
 import { courseSalesCopy } from "@/lib/learning/course-sales-copy";
 import { SITES_COURSE_SLUG } from "@/lib/learning/sites-course";
@@ -32,16 +32,21 @@ export function CourseSales({ course, ownedLessonIds = [] }: { course: SalesCour
   const freeLessons = allLessons.filter((lesson) => lesson.accessType === "FREE");
   const ownsAllPaid = paidLessons.length > 0 && paidLessons.every((lesson) => ownedLessonIds.includes(lesson.id));
   const hasPartialPurchase = ownedLessonIds.length > 0 && !ownsAllPaid;
-  const individualTotalCents = paidLessons.reduce((sum, lesson) => sum + (lesson.priceCents ?? 0), 0);
+  const allowIndividual = individualAcquisitionAllowed(course.slug);
+  const individualTotalCents = allowIndividual
+    ? paidLessons.reduce((sum, lesson) => sum + (lesson.priceCents ?? 0), 0)
+    : 0;
   const savingsCents =
-    course.bundlePriceCents != null && individualTotalCents > course.bundlePriceCents
+    allowIndividual && course.bundlePriceCents != null && individualTotalCents > course.bundlePriceCents
       ? individualTotalCents - course.bundlePriceCents
       : 0;
-  const salesOpen = course.modules.some(
-    (moduleRow) =>
-      isProductForSale(moduleRow.commerceStatus, moduleRow.bundlePriceCents, commerce) ||
-      moduleRow.lessons.some((lesson) => lesson.accessType === "PAID" && isProductForSale(lesson.commerceStatus, lesson.priceCents, commerce)),
-  );
+  const salesOpen = allowIndividual
+    ? course.modules.some(
+        (moduleRow) =>
+          isProductForSale(moduleRow.commerceStatus, moduleRow.bundlePriceCents, commerce) ||
+          moduleRow.lessons.some((lesson) => lesson.accessType === "PAID" && isProductForSale(lesson.commerceStatus, lesson.priceCents, commerce)),
+      )
+    : courseOpen;
   const hidePrices = copy.hidePricesWhenNotForSale && !courseOpen && !salesOpen;
   const firstFree = freeLessons.find((lesson) => lesson.hasBody) ?? freeLessons[0];
   const freeReady = freeLessons.filter((lesson) => lesson.hasBody);
@@ -123,21 +128,18 @@ export function CourseSales({ course, ownedLessonIds = [] }: { course: SalesCour
         firstFreeHref={firstFree?.hasBody ? `/aulas/${firstFree.slug}` : null}
       />
       <section className="border-t border-border py-14">
-        <Container className="flex max-w-3xl flex-col gap-5 sm:flex-row sm:items-center">
-          <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-border">
-            <Image src="/alexandre.jpg" alt="Alexandre Feio" fill sizes="80px" className="object-cover" />
-          </div>
-          <div className="min-w-0">
-            <h2 className="text-xl font-semibold tracking-tight">Conteúdo por Alexandre Feio</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
-              Desenvolvimento, marketing e produto para transformar atenção em ação.
-            </p>
-            <p className="mt-3">
-              <Link className={navigationLinkClass()} href="/#sobre">
-                Sobre Alexandre
-              </Link>
-            </p>
-          </div>
+        <Container className="max-w-3xl">
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-cta">Credenciais</p>
+          <h2 className="mt-3 text-xl font-semibold tracking-tight">Conteúdo por Alexandre Feio</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            Desenvolvimento, marketing e produto para transformar atenção em ação. Experiência verificável em tráfego pago,
+            páginas de conversão e mensuração para pequenos negócios.
+          </p>
+          <p className="mt-3">
+            <Link className={navigationLinkClass()} href="/#modalidades">
+              Ver modalidades de acompanhamento
+            </Link>
+          </p>
         </Container>
       </section>
       <section className="border-t border-border py-14">
