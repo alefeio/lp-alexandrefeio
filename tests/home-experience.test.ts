@@ -45,16 +45,11 @@ test("a home mostra o sistema, as duas formações e as aulas gratuitas do catá
   const sites = card(SITES_COURSE_SLUG, "Sites que Convertem para Pequenos Negócios", freeLessons(SITES_COURSE_SLUG));
   const html = home([sites, traffic], createElement("p", null, "Continuar de onde parei"));
 
-  assert.match(html, /Transforme tráfego em oportunidades/);
-  assert.match(html, /Atraia as pessoas certas, leve-as a uma página clara e saiba o que melhorar/);
+  assert.match(html, /Aprenda a transformar cliques em oportunidades/);
+  assert.match(html, /Alexandre Feio/);
   assert.match(html, /#formacoes/);
   assert.match(html, /#aulas-gratuitas/);
-  assert.match(html, /id="como-funciona"/);
-  assert.match(html, /Tráfego/);
-  assert.match(html, /Página/);
-  assert.match(html, /Contato/);
-  assert.match(html, /Dados/);
-  assert.match(html, /Próxima decisão/);
+  assert.match(html, /#modalidades/);
   assert.match(html, /Escolha o resultado que precisa agora/);
   assert.match(html, new RegExp(`/cursos/${TRAFFIC_COURSE_SLUG}`));
   assert.match(html, new RegExp(`/cursos/${SITES_COURSE_SLUG}`));
@@ -66,9 +61,9 @@ test("a home mostra o sistema, as duas formações e as aulas gratuitas do catá
   assert.match(html, /Comece grátis e descubra seu próximo passo/);
   assert.match(html, /Começar Tráfego Pago/);
   assert.match(html, /Começar Sites que Convertem/);
-  assert.match(html, /Alexandre Feio/);
   assert.match(html, /APRENDER/);
   assert.match(html, /DELEGAR/);
+  assert.match(html, /Aplicar com orientação/);
   assert.match(html, /Continuar de onde parei/);
   assert.match(html, /3 aulas grátis · 12 aulas · 5 módulos/);
   assert.equal(html.includes("ROAS"), false);
@@ -77,11 +72,11 @@ test("a home mostra o sistema, as duas formações e as aulas gratuitas do catá
   assert.equal(html.includes("Qual é o seu gargalo agora"), false);
   assert.equal(html.includes("Da atenção à próxima decisão"), false);
   assert.equal(html.includes("Duas formações práticas. Um sistema aplicado ao seu negócio."), false);
-  assert.equal(html.includes("Começar aula gratuita"), false);
-  assert.ok(html.indexOf("Transforme tráfego") < html.indexOf("Continuar de onde parei"));
+  assert.ok(html.indexOf("Aprenda a transformar cliques") < html.indexOf("Continuar de onde parei"));
   assert.ok(html.indexOf("Continuar de onde parei") < html.indexOf("Escolha o resultado que precisa agora"));
-  assert.ok(html.indexOf("Escolha o resultado") < html.indexOf("Você sai com algo pronto"));
-  assert.ok(html.indexOf("Você sai com algo pronto") < html.indexOf("Comece grátis"));
+  assert.ok(html.indexOf("Escolha o resultado") < html.indexOf("Comece grátis"));
+  assert.ok(html.indexOf("Comece grátis") < html.indexOf("Aprender, aplicar com orientação"));
+  assert.ok(html.indexOf("Aprender, aplicar com orientação") < html.indexOf("Você sai com algo pronto"));
   assert.equal(html.includes("Aprenda a atrair e converter mais clientes"), false);
 });
 

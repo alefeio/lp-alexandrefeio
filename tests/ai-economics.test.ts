@@ -454,7 +454,7 @@ test("indicadores globais existentes permanecem invariantes com users", () => {
 test("Gate 1 não altera arquivos de UX-C nem telemetria de aquisição", () => {
   const uxC = [
     "src/components/home/CourseHome.tsx",
-    "src/components/home/HomeHero.tsx",
+    "src/components/home/ImmersiveHomeHero.tsx",
     "src/components/course/CourseSales.tsx",
     "src/components/course/CourseHero.tsx",
     "src/lib/learning/course-sales-copy.ts",

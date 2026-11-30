@@ -104,7 +104,7 @@ test("home preserva UX-C e inclui artigos recentes após Sobre", () => {
       recentPosts: [samplePost],
     }),
   );
-  assert.match(html, /Transforme tráfego em oportunidades/);
+  assert.match(html, /Aprenda a transformar cliques em oportunidades/);
   assert.match(html, /APRENDER/);
   assert.match(html, /DELEGAR/);
   assert.match(html, /Aprenda a atrair e converter mais clientes/);

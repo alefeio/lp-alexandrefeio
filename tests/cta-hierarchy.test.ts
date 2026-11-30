@@ -20,7 +20,7 @@ test("primary e navegação não compartilham o mesmo peso visual", () => {
 });
 
 test("a home e o tráfego pago têm uma ação principal e a alternativa vira navegação", () => {
-  const hero = source("src/components/home/HomeHero.tsx");
+  const hero = source("src/components/home/ImmersiveHomeHero.tsx");
   const traffic = source("src/components/trafego-pago/TrafegoPagoLanding.tsx");
   const catalog = source("src/components/course/CourseCatalog.tsx");
   assert.match(hero, /buttonClass\("primary"/);
@@ -30,6 +30,7 @@ test("a home e o tráfego pago têm uma ação principal e a alternativa vira na
   assert.match(traffic, /service_interest/);
   assert.match(traffic, /navigationLinkClass\("on-ink"\)/);
   assert.match(traffic, /cta_name: "trafego_como_funciona"/);
+  assert.match(traffic, /id="modalidades"/);
   assert.match(catalog, /buttonClass\("primary"\)/);
   assert.match(catalog, /Conhecer \$\{name\}/);
   assert.equal(catalog.includes('buttonClass(started ? "primary" : "secondary")'), false);

@@ -1,4 +1,5 @@
 export const publicHomeCopy = {
+  brand: "Alexandre Feio",
   hero: "Transforme tráfego em oportunidades.",
   support: "Atraia as pessoas certas, leve-as a uma página clara e saiba o que melhorar.",
   primaryCta: "Conhecer as formações",
@@ -10,9 +11,14 @@ export const publicHomeCopy = {
   resultsSupport: "Decisões, planos e páginas construídos com o seu próprio negócio.",
   freeTitle: "Comece grátis e descubra seu próximo passo.",
   freeSupport: "Três aulas abertas em cada formação.",
+  modalitiesTitle: "Aprender, aplicar com orientação ou delegar.",
+  modalitiesSupport: "Escolha quem executa em cada etapa — sem misturar educação e serviço no mesmo checkout.",
+  modalitiesNote:
+    "Valores de orientação e implantação são referências de atendimento. Verba de mídia, landing page e gestão mensal têm orçamento próprio.",
   aboutName: "Alexandre Feio",
-  aboutLine: "Desenvolvimento, marketing e produto no mesmo sistema.",
-  aboutSupport: "Você pode aprender a executar ou delegar a estratégia e a gestão.",
+  aboutLine: "Plataforma de educação, tecnologia, marketing e soluções digitais para pequenos negócios.",
+  aboutSupport:
+    "Competência profissional em desenvolvimento, tráfego pago e produto — apresentada pela plataforma, sem depender da exposição da imagem pessoal do fundador.",
   learnLabel: "APRENDER",
   learnCta: "Ver as formações",
   delegateLabel: "DELEGAR",
@@ -23,8 +29,9 @@ export const publicHomeCopy = {
 } as const;
 
 export const publicHomeMetadata = {
-  title: "Tráfego e páginas para pequenos negócios",
-  description: "Alexandre Feio: atraia as pessoas certas, construa a página e use os resultados para decidir o próximo passo.",
+  title: "Educação e soluções digitais para pequenos negócios",
+  description:
+    "Alexandre Feio: plataforma de cursos, aulas práticas e soluções profissionais de tráfego, páginas e mensuração para pequenos negócios.",
   canonical: "/",
 } as const;
 
