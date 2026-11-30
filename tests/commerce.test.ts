@@ -7,7 +7,9 @@ import { canReadLessonBody, visibleBlocks } from "../src/lib/learning/access";
 import { commerceAnalyticsPayload, purchaseDedupeKey } from "../src/lib/commerce/analytics";
 import { isCommerceEnabled } from "../src/lib/commerce/config";
 import { decidePaymentAttempt, orderPaymentLockSql } from "../src/lib/commerce/orders";
+import { TRAFFIC_COURSE_SLUG } from "../src/lib/learning/course-experience";
 import { amountDueCents, eligibleCreditCents, quoteCart, type CreditSource, type SaleCourse, type SaleLesson, type SaleModule } from "../src/lib/commerce/quote";
+import { individualAcquisitionAllowed, isCourseOnlyEducationalOffer } from "../src/lib/commerce/offer-policy";
 import { reconcileDecision, type ProviderPaymentView } from "../src/lib/commerce/reconcile";
 import {
   acceptedMethod,
@@ -85,6 +87,62 @@ function view(patch: Partial<ProviderPaymentView>): ProviderPaymentView {
     ...patch,
   };
 }
+
+test("oferta única Tráfego bloqueia avulso e preserva curso completo", () => {
+  assert.equal(isCourseOnlyEducationalOffer(TRAFFIC_COURSE_SLUG), true);
+  assert.equal(individualAcquisitionAllowed(TRAFFIC_COURSE_SLUG), false);
+  assert.equal(individualAcquisitionAllowed("sites-que-convertem"), true);
+
+  const trafficCourse: SaleCourse = { ...course, id: "traffic", slug: TRAFFIC_COURSE_SLUG };
+  const trafficLessons = lessons.map((row) => ({ ...row, courseId: "traffic" }));
+  const trafficModule: SaleModule = { ...moduleRow, courseId: "traffic" };
+
+  const blockedLesson = quoteCart({
+    lines: [{ type: "LESSON", id: "a" }],
+    lessons: trafficLessons,
+    modules: [trafficModule],
+    courses: [trafficCourse],
+    sources: [],
+    ownedLessonIds: [],
+  });
+  assert.equal(blockedLesson.ok, false);
+  if (!blockedLesson.ok) assert.match(blockedLesson.message, /formação completa/i);
+
+  const blockedModule = quoteCart({
+    lines: [{ type: "MODULE", id: "mod" }],
+    lessons: trafficLessons,
+    modules: [trafficModule],
+    courses: [trafficCourse],
+    sources: [],
+    ownedLessonIds: [],
+  });
+  assert.equal(blockedModule.ok, false);
+
+  const courseOk = quoteCart({
+    lines: [{ type: "COURSE", id: "traffic" }],
+    lessons: trafficLessons,
+    modules: [trafficModule],
+    courses: [trafficCourse],
+    sources: [],
+    ownedLessonIds: [],
+  });
+  assert.equal(courseOk.ok, true);
+  if (courseOk.ok) assert.equal(courseOk.totalCents, 24990);
+
+  const composableWithoutIndividualSale = quoteCart({
+    lines: [{ type: "COURSE", id: "traffic" }],
+    lessons: trafficLessons.map((row) => ({ ...row, commerceStatus: "NOT_FOR_SALE" as const })),
+    modules: [trafficModule],
+    courses: [trafficCourse],
+    sources: [source("prior", 2990, ["a"])],
+    ownedLessonIds: ["a"],
+  });
+  assert.equal(composableWithoutIndividualSale.ok, true);
+  if (composableWithoutIndividualSale.ok) {
+    assert.equal(composableWithoutIndividualSale.creditCents, 2990);
+    assert.equal(composableWithoutIndividualSale.totalCents, 22000);
+  }
+});
 
 test("preço, crédito e pacote saem do servidor", () => {
   const clientPriceIgnored = quoteCart({

@@ -1,4 +1,5 @@
 import { normalizeCartSelection } from "@/lib/commerce/cart-normalize";
+import { individualAcquisitionAllowed } from "@/lib/commerce/offer-policy";
 
 export type CommerceStatusName = "NOT_FOR_SALE" | "AVAILABLE";
 export type ProductTypeName = "LESSON" | "MODULE" | "COURSE";
@@ -157,6 +158,10 @@ export function quoteCart(input: {
     if (!lesson || lesson.accessType !== "PAID" || !forSale(lesson.status, lesson.commerceStatus, lesson.priceCents)) {
       return { ok: false, message: "Esta aula não está à venda.", code: "not_for_sale" };
     }
+    const lessonCourse = input.courses.find((item) => item.id === lesson.courseId);
+    if (lessonCourse && !individualAcquisitionAllowed(lessonCourse.slug)) {
+      return { ok: false, message: "Neste curso, a aquisição disponível é a formação completa.", code: "not_for_sale" };
+    }
     if (owned.has(lesson.id)) return { ok: false, message: "Você já tem esta aula.", code: "already_owned" };
     if (moduleLines[0]) {
       const moduleRow = input.modules.find((item) => item.id === moduleLines[0]?.id);
@@ -181,6 +186,10 @@ export function quoteCart(input: {
     const moduleRow = input.modules.find((item) => item.id === moduleLines[0]?.id);
     if (!moduleRow || !forSale(moduleRow.status, moduleRow.commerceStatus, moduleRow.bundlePriceCents)) {
       return { ok: false, message: "Este módulo não está à venda.", code: "not_for_sale" };
+    }
+    const moduleCourse = input.courses.find((item) => item.id === moduleRow.courseId);
+    if (moduleCourse && !individualAcquisitionAllowed(moduleCourse.slug)) {
+      return { ok: false, message: "Neste curso, a aquisição disponível é a formação completa.", code: "not_for_sale" };
     }
     if (!compositionReady(moduleRow.paidLessonIds, input.lessons)) {
       return { ok: false, message: "Este módulo ainda não está à venda.", code: "not_for_sale" };
@@ -238,11 +247,23 @@ export function quoteCart(input: {
   return { ok: true, kind, items, subtotalCents, creditCents, totalCents, itemType, lines };
 }
 
+/**
+ * Composição do pacote ≠ disponibilidade de aquisição individual.
+ * Exige aula PAID publicada com preço de lista válido; não exige commerceStatus AVAILABLE
+ * (oferta única pode bloquear avulso sem invalidar o COURSE completo).
+ */
 function compositionReady(lessonIds: string[], lessons: SaleLesson[]) {
   if (lessonIds.length === 0) return false;
   return lessonIds.every((id) => {
     const lesson = lessons.find((item) => item.id === id);
-    return Boolean(lesson && lesson.accessType === "PAID" && forSale(lesson.status, lesson.commerceStatus, lesson.priceCents));
+    return Boolean(
+      lesson &&
+        lesson.accessType === "PAID" &&
+        lesson.status === "PUBLISHED" &&
+        lesson.priceCents != null &&
+        Number.isInteger(lesson.priceCents) &&
+        lesson.priceCents > 0,
+    );
   });
 }
 
