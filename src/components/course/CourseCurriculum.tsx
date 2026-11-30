@@ -7,6 +7,7 @@ import { AddToCartButton } from "@/components/commerce/AddToCartButton";
 import { Container } from "@/components/ui/Container";
 import { buttonClass } from "@/lib/button-styles";
 import { isProductForSale } from "@/lib/commerce/config";
+import { courseOnlyOfferCopy, individualAcquisitionAllowed } from "@/lib/commerce/offer-policy";
 import { paidLessonAction } from "@/lib/commerce/sale-action";
 import { trackEvent } from "@/lib/analytics";
 import { acquisitionAnalyticsPayload } from "@/lib/learning/acquisition-analytics";
@@ -31,6 +32,7 @@ export function CourseCurriculum({
 }) {
   const owned = new Set(ownedLessonIds);
   const numberById = new Map(modules.flatMap((moduleRow) => moduleRow.lessons).map((lesson, index) => [lesson.id, index + 1]));
+  const allowIndividual = individualAcquisitionAllowed(courseSlug);
 
   return (
     <section id="programa" className="scroll-mt-24 overflow-x-clip border-t border-border bg-[linear-gradient(180deg,#f7f9fc_0%,#ffffff_40%)] py-16">
@@ -47,6 +49,7 @@ export function CourseCurriculum({
               commerce={commerce}
               owned={owned}
               hidePrices={hidePrices}
+              allowIndividual={allowIndividual}
               numberById={numberById}
             />
           ))}
@@ -64,6 +67,7 @@ function ModuleRoadmapItem({
   commerce,
   owned,
   hidePrices,
+  allowIndividual,
   numberById,
 }: {
   index: number;
@@ -73,6 +77,7 @@ function ModuleRoadmapItem({
   commerce: boolean;
   owned: Set<string>;
   hidePrices: boolean;
+  allowIndividual: boolean;
   numberById: Map<string, number>;
 }) {
   const [open, setOpen] = useState(false);
@@ -83,7 +88,7 @@ function ModuleRoadmapItem({
     ?.split(/\s+/)
     .slice(0, 6)
     .join(" ") || moduleRow.title;
-  const hasCommerce = !hidePrices && (
+  const hasCommerce = !hidePrices && allowIndividual && (
     moduleRow.bundlePriceCents != null ||
     moduleRow.lessons.some((lesson) => lesson.accessType === "PAID" && lesson.priceCents != null)
   );
@@ -111,7 +116,7 @@ function ModuleRoadmapItem({
         </button>
       </div>
       <div id={panelId} hidden={!open} className="border-t border-border px-5 pb-5">
-        {!hidePrices ? <ModuleOffer moduleRow={moduleRow} commerce={commerce} /> : null}
+        {!hidePrices && allowIndividual ? <ModuleOffer moduleRow={moduleRow} commerce={commerce} /> : null}
         <div className="mt-4 divide-y divide-border overflow-hidden rounded-2xl border border-border">
           {moduleRow.lessons.map((lesson) => (
             <LessonCurriculumItem
@@ -122,7 +127,8 @@ function ModuleRoadmapItem({
               courseSlug={courseSlug}
               commerce={commerce}
               owned={owned.has(lesson.id)}
-              hidePrice={hidePrices}
+              hidePrice={hidePrices || !allowIndividual}
+              allowIndividual={allowIndividual}
             />
           ))}
         </div>
@@ -157,6 +163,7 @@ function LessonCurriculumItem({
   commerce,
   owned,
   hidePrice,
+  allowIndividual,
 }: {
   number: number;
   lesson: SalesLesson;
@@ -165,11 +172,12 @@ function LessonCurriculumItem({
   commerce: boolean;
   owned: boolean;
   hidePrice: boolean;
+  allowIndividual: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const panelId = `curriculum-${lesson.slug}`;
   const paid = lesson.accessType === "PAID";
-  const forSale = paid && isProductForSale(lesson.commerceStatus, lesson.priceCents, commerce);
+  const forSale = paid && allowIndividual && isProductForSale(lesson.commerceStatus, lesson.priceCents, commerce);
   const action = paid ? paidLessonAction({ open: forSale, owned }) : null;
   const duration = lesson.estimatedMinutes ? `≈ ${lesson.estimatedMinutes} min` : null;
 
@@ -222,6 +230,16 @@ function LessonCurriculumItem({
         ) : null}
         {action === "buy" && lesson.priceCents != null ? (
           <AddToCartButton id={lesson.id} type="LESSON" label={`Comprar esta aula — ${formatPriceCents(lesson.priceCents)}`} lessonIds={[lesson.id]} />
+        ) : null}
+        {paid && !owned && !allowIndividual ? (
+          <AcquisitionLink
+            className={buttonClass("secondary")}
+            href="#curso-completo"
+            event="course_cta_click"
+            payload={{ course_slug: courseSlug, cta_name: "oferta_unica_curriculo" }}
+          >
+            {courseOnlyOfferCopy.lessonGateCta}
+          </AcquisitionLink>
         ) : null}
         {paid && !lesson.hasBody ? <p className="text-sm text-muted">Em preparação.</p> : null}
         {experience || lesson.summary ? (

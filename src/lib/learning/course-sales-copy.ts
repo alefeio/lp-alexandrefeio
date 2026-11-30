@@ -49,15 +49,17 @@ const TRAFFIC_COPY: CourseSalesCopy = {
     "Ler os dados e decidir a próxima ação",
   ],
   hidePricesWhenNotForSale: false,
-  faqBuyTitle: "Já dá para comprar as aulas pagas?",
-  faqBuyBodyClosed: "Ainda não. As aulas pagas têm uma parte pública para leitura. A compra aparece quando a venda abrir.",
-  faqBuyBodyOpen: "Sim. As aulas e os módulos que estão à venda mostram o preço e o botão de compra.",
+  faqBuyTitle: "Posso comprar aulas ou módulos avulsos?",
+  faqBuyBodyClosed: "Neste piloto, a oferta educacional paga é o curso completo. As três aulas gratuitas continuam abertas.",
+  faqBuyBodyOpen:
+    "Não para novas aquisições. A oferta educacional paga é o curso completo. Compras anteriores de aulas ou módulos continuam válidas e podem gerar crédito no upgrade.",
   faqReplaceTitle: "O curso substitui a gestão?",
-  faqReplaceBody: "Não. O curso é para quem quer aprender e aplicar. A gestão é para quem prefere que eu conduza a campanha.",
-  serviceTitle: "Prefiro delegar",
-  serviceBody: "Gestão de tráfego e estrutura de conversão.",
-  serviceCta: "Conhecer o serviço",
-  serviceHref: "/trafego-pago",
+  faqReplaceBody:
+    "Não. Você pode aprender no seu ritmo, aplicar com orientação ou delegar a implantação. O curso não obriga a contratação de serviços.",
+  serviceTitle: "Prefiro orientação ou implantação",
+  serviceBody: "Revisão de plano, sessão prática ou implantação de campanha com a conta pertencente ao cliente.",
+  serviceCta: "Ver modalidades",
+  serviceHref: "/trafego-pago#modalidades",
   nextStepTitle: "Quer continuar avançando?",
 };
 

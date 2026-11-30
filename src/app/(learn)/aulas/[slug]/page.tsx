@@ -15,6 +15,7 @@ import { Container } from "@/components/ui/Container";
 import { getSession } from "@/lib/auth/session";
 import { hasActiveEntitlement } from "@/lib/commerce/access";
 import { isCommerceEnabled, isProductForSale } from "@/lib/commerce/config";
+import { courseOnlyOfferCopy, individualAcquisitionAllowed } from "@/lib/commerce/offer-policy";
 import { canIndexLesson, canReadLessonBody, lessonGateKind } from "@/lib/learning/access";
 import { adjacentLessons, getPublicLesson, getReaderSnapshot, loadLessonBlocks, type PublicLesson } from "@/lib/learning/catalog";
 import { formatPriceCents } from "@/lib/learning/money";
@@ -464,17 +465,27 @@ function LessonGate({
   authenticated: boolean;
 }) {
   const paid = lesson.accessType === "PAID";
-  const forSale = paid && isProductForSale(lesson.commerceStatus, lesson.priceCents);
+  const allowIndividual = individualAcquisitionAllowed(lesson.courseSlug);
+  const forSale = paid && allowIndividual && isProductForSale(lesson.commerceStatus, lesson.priceCents);
   const gate = lessonGateKind({ accessType: lesson.accessType, entitled, forSale, hasBody });
+  const courseOnly = paid && !entitled && !allowIndividual;
   return (
     <Container className="max-w-2xl py-16">
       <LessonChrome lesson={lesson} paid={paid} place={null} authenticated={authenticated} />
       <p className="mt-8 text-sm leading-relaxed text-muted">
         {forSale && lesson.priceCents != null ? `${formatPriceCents(lesson.priceCents)}. ` : ""}
-        {gate === "soon" ? "Disponível em breve." : null}
+        {courseOnly ? courseOnlyOfferCopy.lessonGateBody : null}
+        {gate === "soon" && !courseOnly ? "Disponível em breve." : null}
       </p>
+      {courseOnly ? (
+        <p className="mt-6">
+          <Link className={buttonClass("primary")} href={`/cursos/${lesson.courseSlug}#curso-completo`}>
+            {courseOnlyOfferCopy.lessonGateCta}
+          </Link>
+        </p>
+      ) : null}
       {gate === "buy" ? <AddToCartButton id={lesson.id} type="LESSON" label="Comprar esta aula" /> : null}
-      {gate === "soon" ? (
+      {gate === "soon" && !courseOnly ? (
         <p className="mt-3 text-sm leading-relaxed text-muted">A compra não está aberta. O texto da aula não aparece nesta página.</p>
       ) : null}
       {gate === "owned-unavailable" ? <p className="mt-6 text-sm text-muted">Conteúdo temporariamente indisponível.</p> : null}

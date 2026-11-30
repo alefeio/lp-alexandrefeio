@@ -79,7 +79,7 @@ test("tráfego coloca a experiência gratuita antes da formação e Sites preser
   const programAt = position(traffic, 'id="programa"');
   const offerAt = position(traffic, 'id="curso-completo"');
   const complementaryAt = position(traffic, "Conhecer Sites que Convertem");
-  const serviceAt = position(traffic, "Prefiro delegar");
+  const serviceAt = position(traffic, "Prefiro orientação ou implantação");
   assert.ok(heroAt < resultsAt);
   assert.ok(resultsAt < freeAt);
   assert.ok(freeAt < programAt);
