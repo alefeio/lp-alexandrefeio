@@ -133,12 +133,12 @@ test("preço e aulas futuras não estão hardcoded na página de vendas", () => 
   assert.match(purchase, /formatPriceCents/);
   assert.match(purchase, /Disponível em breve/);
   assert.match(sales, /isProductForSale/);
-  const hero = readFileSync(new URL("../src/components/home/HomeHero.tsx", import.meta.url), "utf8");
+  const hero = readFileSync(new URL("../src/components/home/ImmersiveHomeHero.tsx", import.meta.url), "utf8");
   const connected = readFileSync(new URL("../src/components/home/ConnectedCourses.tsx", import.meta.url), "utf8");
   const catalog = readFileSync(new URL("../src/components/course/CourseCatalog.tsx", import.meta.url), "utf8");
   const publicHome = readFileSync(new URL("../src/lib/home/public-home.ts", import.meta.url), "utf8");
-  assert.match(hero, /publicHomeCopy\.primaryCta/);
-  assert.match(hero, /publicHomeCopy\.secondaryCta/);
+  assert.match(hero, /homeHighlights/);
+  assert.match(hero, /home_highlight_select/);
   assert.match(connected, /href="\/cursos"/);
   assert.match(connected, /lg:grid-cols-2/);
   assert.match(catalog, /ctaLabel/);

@@ -10,9 +10,21 @@ export type AcquisitionEvent =
   | "curriculum_lesson_expand"
   | "home_course_path_click"
   | "course_catalog_path_click"
-  | "service_from_course_click";
+  | "service_from_course_click"
+  | "home_highlight_view"
+  | "home_highlight_select"
+  | "home_highlight_click";
 
-const ALLOWED_KEYS = ["course_slug", "lesson_slug", "cta_name", "source_course_slug", "target_course_slug", "scenario"] as const;
+const ALLOWED_KEYS = [
+  "course_slug",
+  "lesson_slug",
+  "cta_name",
+  "source_course_slug",
+  "target_course_slug",
+  "scenario",
+  "highlight_id",
+  "highlight_position",
+] as const;
 
 export type AcquisitionPayload = {
   course_slug?: string;
@@ -21,6 +33,8 @@ export type AcquisitionPayload = {
   source_course_slug?: string;
   target_course_slug?: string;
   scenario?: string;
+  highlight_id?: string;
+  highlight_position?: string;
 };
 
 export function acquisitionAnalyticsPayload(input: AcquisitionPayload): AcquisitionPayload {
