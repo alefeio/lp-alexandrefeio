@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { finalCtaContent } from "@/data/home";
 import type { Service } from "@/types/content";
 import { LeadForm } from "@/components/sections/LeadForm";
@@ -5,17 +6,21 @@ import { Container } from "@/components/ui/Container";
 
 export function FinalCTA({
   selectedService,
+  initialObjective,
   title = finalCtaContent.title,
   description = finalCtaContent.description,
   microcopy = finalCtaContent.microcopy,
   submitLabel,
 }: {
   selectedService?: Service;
+  initialObjective?: string | null;
   title?: string;
   description?: string;
   microcopy?: string;
   submitLabel?: string;
 }) {
+  const formKey = `${selectedService?.id ?? "contato"}:${initialObjective ?? "none"}`;
+
   return (
     <section id="contato" aria-labelledby="contato-titulo" className="final-stage scroll-mt-36 text-on-ink">
       <Container className="grid gap-8 py-16 sm:py-20 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:items-center lg:gap-12">
@@ -27,7 +32,14 @@ export function FinalCTA({
           <p className="mt-6 text-sm text-on-ink-muted sm:text-base">{microcopy}</p>
           <div aria-hidden="true" className="mt-8 hidden h-px w-24 bg-gradient-to-r from-cta to-transparent lg:block" />
         </div>
-        <LeadForm key={selectedService?.id ?? "contato"} selectedService={selectedService} submitLabel={submitLabel} />
+        <Suspense fallback={<div className="min-h-64 rounded-2xl border border-on-ink/15 bg-on-ink/5" aria-hidden />}>
+          <LeadForm
+            key={formKey}
+            selectedService={selectedService}
+            initialObjective={initialObjective}
+            submitLabel={submitLabel}
+          />
+        </Suspense>
       </Container>
     </section>
   );

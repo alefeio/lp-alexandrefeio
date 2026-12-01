@@ -9,7 +9,7 @@ const modalities = [
     label: publicHomeCopy.learnLabel,
     title: "Aprender no meu ritmo",
     body: "Curso completo com aulas práticas aplicadas ao seu negócio. Três aulas gratuitas para começar.",
-    price: "A partir da formação publicada",
+    price: "Formação completa publicada no catálogo",
     cta: { label: "Ver as formações", href: "#formacoes", event: "home_course_path_click" as const, ctaName: "modalidade_aprender" },
   },
   {
@@ -20,7 +20,7 @@ const modalities = [
     price: "Referência do piloto: R$ 349",
     cta: {
       label: "Solicitar orientação",
-      href: "/trafego-pago#contato",
+      href: "/trafego-pago?modalidade=aplicar-orientacao#contato",
       event: "service_from_course_click" as const,
       ctaName: "modalidade_orientacao",
     },
@@ -33,7 +33,7 @@ const modalities = [
     price: "Referência do piloto: R$ 1.490",
     cta: {
       label: "Solicitar implantação",
-      href: "/trafego-pago#contato",
+      href: "/trafego-pago?modalidade=delegar-implantacao#contato",
       event: "service_from_course_click" as const,
       ctaName: "modalidade_delegar",
     },

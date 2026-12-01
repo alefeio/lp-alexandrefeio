@@ -6,7 +6,7 @@ export const trafegoPagoService: Service = {
   description: "Campanhas, página de destino e mensuração no mesmo trabalho.",
   items: [],
   cta: "Quero falar sobre meu projeto",
-  objectiveId: "google-ads",
+  // Sem objectiveId fixo: a modalidade vem de ?modalidade= ou da escolha do visitante.
 };
 
 export const trafegoHeroFlow: readonly FlowStep[] = [

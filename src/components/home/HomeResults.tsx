@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { SitesPageVisual } from "@/components/course/CourseProductVisual";
 import { Container } from "@/components/ui/Container";
 import { publicHomeCopy } from "@/lib/home/public-home";
@@ -24,8 +25,20 @@ export function HomeResults({ courses }: { courses: CourseCatalogCard[] }) {
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">{publicHomeCopy.resultsSupport}</p>
         <div className="mt-8 grid items-stretch gap-6 lg:grid-cols-2">
           {showTraffic ? (
-            <figure className="system-panel min-w-0" aria-label="Exemplo ilustrativo de um diagnóstico de campanha. Não é resultado de um cliente.">
+            <figure
+              className="system-panel min-w-0 overflow-hidden"
+              aria-label="Exemplo ilustrativo de um diagnóstico de campanha. Não é resultado de um cliente."
+            >
               <figcaption className="sr-only">Demonstração ilustrativa do diagnóstico da campanha e da próxima ação.</figcaption>
+              <div className="relative aspect-[16/9] bg-ink/5">
+                <Image
+                  src="/media/editorial/cover-trafego.jpg"
+                  alt="Ilustração de painéis de campanha usados no diagnóstico prático"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              </div>
               <div className="system-panel-bar">
                 <span className="system-live" aria-hidden />
                 <p className="text-sm font-medium">Diagnóstico da campanha</p>
@@ -48,9 +61,18 @@ export function HomeResults({ courses }: { courses: CourseCatalogCard[] }) {
             </figure>
           ) : null}
           {showSites ? (
-            <figure className="min-w-0" aria-label="Exemplo ilustrativo de landing page publicada.">
-              <figcaption className="text-xs font-medium uppercase tracking-[0.14em] text-cta">Landing page publicada</figcaption>
-              <div className="mt-4 min-w-0">
+            <figure className="min-w-0 overflow-hidden rounded-2xl border border-border bg-background" aria-label="Exemplo ilustrativo de landing page publicada.">
+              <div className="relative aspect-[16/9] bg-ink/5">
+                <Image
+                  src="/media/editorial/cover-sites.jpg"
+                  alt="Ilustração de estrutura de landing page publicada"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              </div>
+              <figcaption className="px-4 pt-4 text-xs font-medium uppercase tracking-[0.14em] text-cta">Landing page publicada</figcaption>
+              <div className="min-w-0 p-4 pt-3">
                 <SitesPageVisual />
               </div>
             </figure>

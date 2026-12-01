@@ -142,6 +142,18 @@ test("oferta única Tráfego bloqueia avulso e preserva curso completo", () => {
     assert.equal(composableWithoutIndividualSale.creditCents, 2990);
     assert.equal(composableWithoutIndividualSale.totalCents, 22000);
   }
+
+  // Demais cursos preservam composição com AVAILABLE (semântica anterior).
+  const otherCourseBlocked = quoteCart({
+    lines: [{ type: "COURSE", id: "course" }],
+    lessons: lessons.map((row) => ({ ...row, commerceStatus: "NOT_FOR_SALE" as const })),
+    modules: [moduleRow],
+    courses: [course],
+    sources: [],
+    ownedLessonIds: [],
+  });
+  assert.equal(otherCourseBlocked.ok, false);
+  if (!otherCourseBlocked.ok) assert.equal(otherCourseBlocked.code, "not_for_sale");
 });
 
 test("preço, crédito e pacote saem do servidor", () => {
