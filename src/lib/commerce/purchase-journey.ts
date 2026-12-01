@@ -1,4 +1,5 @@
-import { isUncertainProviderStatus } from "@/lib/commerce/payment-guards";
+import { courseOnlyOfferCopy } from "@/lib/commerce/offer-policy";
+import { hasRecoverableOpenCharge, isUncertainProviderStatus } from "@/lib/commerce/payment-guards";
 
 export type PurchasePaymentLike = {
   status: string;
@@ -16,13 +17,14 @@ export type PurchaseJourneyKind =
   | "buy_again"
   | "needs_review"
   | "refunded"
+  | "offer_retired"
   | "idle";
 
 export type PurchaseJourneyState = {
   kind: PurchaseJourneyKind;
   headline: string;
   body: string;
-  primaryCta: "continue_payment" | "buy_again" | "access_content" | "refresh_status" | "none";
+  primaryCta: "continue_payment" | "buy_again" | "access_content" | "refresh_status" | "view_course" | "none";
   showCancelAbandoned: boolean;
   showRefreshStatus: boolean;
 };
@@ -33,12 +35,14 @@ function openPayments(payments: ReadonlyArray<PurchasePaymentLike>) {
 
 /**
  * Decide a UX financeira da página do pedido sem alterar status.
- * Prioridade: pago → revisão/reembolso → cancelado → incerto → Pix no provedor → rejeitado → continuar.
+ * Prioridade: pago → revisão/reembolso → cancelado → oferta avulsa encerrada → incerto → Pix → rejeitado → continuar.
  */
 export function decidePurchaseJourney(input: {
   orderStatus: string;
   payments: ReadonlyArray<PurchasePaymentLike>;
   abandonable: boolean;
+  /** Pedido avulso de curso piloto com oferta retirada (LESSON/MODULE). */
+  retiredIndividualOffer?: boolean;
 }): PurchaseJourneyState {
   if (input.orderStatus === "PAID") {
     return {
@@ -96,10 +100,23 @@ export function decidePurchaseJourney(input: {
   }
 
   const open = openPayments(input.payments);
+  const recoverable = hasRecoverableOpenCharge(open);
   const uncertainOpen = open.some(
     (payment) => isUncertainProviderStatus(payment.providerStatus) || Boolean(payment.providerPaymentId && payment.paymentMethodType !== "PIX"),
   );
   const pixOpen = open.find((payment) => payment.paymentMethodType === "PIX" && Boolean(payment.providerPaymentId));
+
+  // Oferta avulsa encerrada: só bloqueia tentativa fresh; cobrança recuperável segue reconciliação.
+  if (input.retiredIndividualOffer && !recoverable) {
+    return {
+      kind: "offer_retired",
+      headline: "Oferta avulsa encerrada",
+      body: courseOnlyOfferCopy.legacyFreshChargeBlocked,
+      primaryCta: "view_course",
+      showCancelAbandoned: input.abandonable,
+      showRefreshStatus: false,
+    };
+  }
 
   if (uncertainOpen && !pixOpen) {
     return {

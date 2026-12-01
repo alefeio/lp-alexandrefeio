@@ -21,6 +21,8 @@ export const courseOnlyOfferCopy = {
   lessonGateCta: "Conhecer o curso completo",
   lessonGateBody:
     "Aulas e módulos avulsos não estão à venda para novas compras. Você pode começar pelas aulas gratuitas ou adquirir a formação completa — compras anteriores continuam válidas.",
+  legacyFreshChargeBlocked:
+    "A oferta avulsa deste curso foi encerrada. Não iniciamos uma nova cobrança neste pedido. Se já existir uma cobrança no provedor, ela continua podendo ser reconciliada; para adquirir o conteúdo, use a formação completa.",
 } as const;
 
 /**
@@ -34,4 +36,40 @@ export const legacyIndividualOrderPolicy = {
   refusedAttempt: "Tentativa recusada: sem entitlement; nova aquisição segue a oferta COURSE.",
   canceledOrder: "Pedido cancelado: sem entitlement; nova aquisição segue a oferta COURSE.",
   newAcquisition: "Nova aquisição: apenas COURSE completo do piloto; LESSON/MODULE bloqueados no quote.",
+  legacyPendingNoRecoverableCharge:
+    "Pedido avulso PENDING sem cobrança recuperável: não cria cobrança nova; não bloqueia checkout do COURSE completo por sobreposição; pedido histórico permanece até abandono explícito ou reconciliação.",
 } as const;
+
+export type OrderItemCourseRef = {
+  productType: string;
+  lessonId?: string | null;
+  moduleId?: string | null;
+  courseId?: string | null;
+};
+
+/** Pedido contém LESSON/MODULE (não COURSE) de um curso do piloto de oferta única. */
+export function isCourseOnlyIndividualProductType(productType: string): boolean {
+  return productType === "LESSON" || productType === "MODULE";
+}
+
+/**
+ * True quando o pedido tem item avulso (LESSON/MODULE) de um curso do piloto.
+ * `courseSlugForItem` deve resolver o slug do curso de cada item individual.
+ */
+export function isRetiredCourseOnlyIndividualOrder(
+  items: ReadonlyArray<OrderItemCourseRef & { courseSlug?: string | null }>,
+): boolean {
+  return items.some((item) => {
+    if (!isCourseOnlyIndividualProductType(item.productType)) return false;
+    const slug = item.courseSlug;
+    return Boolean(slug && isCourseOnlyEducationalOffer(slug));
+  });
+}
+
+export function courseHrefForSlug(courseSlug: string): string {
+  return `/cursos/${courseSlug}`;
+}
+
+export function pilotCourseHref(): string {
+  return courseHrefForSlug(TRAFFIC_COURSE_SLUG);
+}

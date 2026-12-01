@@ -1,22 +1,34 @@
-# Evidências COM-OFFER-1.1 / UX-COM-1.1
+# Evidências COM-OFFER-1.2
 
-Ambiente: `http://localhost:3010` · banco `commerce_qa` @ `127.0.0.1:55434` · `valueHash12=23a0ceee5e80`.
+Ambiente: `next start` · `http://localhost:3010` · banco `commerce_qa` @ `127.0.0.1:55434` · `valueHash12=23a0ceee5e80`.
+
+## Checkout com crédito (Gate B)
 
 | Arquivo | Conteúdo |
 |---|---|
-| `desktop-home-hero.png` | Hero imersivo (destaque Tráfego) |
-| `desktop-home-full.png` | Home (viewport; troca de destaque Sites) |
-| `hero-highlight-sites.png` | Destaque Sites selecionado |
-| `hero-highlight-servicos.png` | Destaque Empresas / serviços |
-| `course-landing-desktop.png` | Landing `/cursos/trafego-pago-na-pratica` com preço |
-| `services-desktop.png` | `/trafego-pago` hero de implantação |
-| `contact-modalidade-implantacao.png` | Formulário com modalidade implantação |
-| `cookie-banner.png` | Banner de cookies na home |
-| `aula-paga-oferta-unica.png` | URL antiga de aula paga → CTA curso completo |
-| `aula-paga-oferta-unica-preview.png` | Prévia da aula paga (sem compra avulsa) |
+| `checkout-credit-70.png` | Checkout: pagar R$ 70,00 |
+| `purchase-credit-breakdown.png` | Subtotal 99,90 · crédito 29,90 · total 70,00 |
+| `mobile-checkout-credit.png` | Checkout mobile com crédito |
 
-Notas:
+## Mobile (Gate D)
 
-- Modalidade orientação validada em runtime (`?modalidade=aplicar-orientacao` pré-preenche o select).
-- Aula gratuita publicada: `/aulas/como-funciona-o-trafego-pago`.
-- Sem cobrança real; e-mails de teste não enviados.
+| Arquivo | Conteúdo |
+|---|---|
+| `mobile-home-360.png` / `mobile-home-390.png` | Home |
+| `mobile-highlight-sites.png` / `mobile-highlight-empresas.png` | Destaques |
+| `mobile-cookie-banner.png` | Banner de cookies |
+| `mobile-vitrine-cursos.png` | Vitrine |
+| `mobile-aulas-gratuitas.png` | Aulas gratuitas |
+| `mobile-course-landing.png` | Landing do curso |
+| `mobile-services-form.png` | Formulário por modalidade |
+
+## Lab CWV (Gate C)
+
+| Arquivo | Conteúdo |
+|---|---|
+| `lab-cwv-HEAD.json` | Medianas LCP/CLS HEAD |
+| `lab-cwv-BASE.json` | Medianas LCP/CLS BASE |
+
+## Desktop (1.1, preservadas)
+
+`desktop-home-hero.png`, `course-landing-desktop.png`, `services-desktop.png`, etc.

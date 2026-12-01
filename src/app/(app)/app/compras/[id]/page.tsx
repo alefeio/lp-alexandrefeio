@@ -4,8 +4,13 @@ import { PixPaymentPanel } from "@/components/commerce/PixPaymentPanel";
 import { PurchaseJourneyActions } from "@/components/commerce/PurchaseJourneyActions";
 import { Container } from "@/components/ui/Container";
 import { requireSession } from "@/lib/auth/session";
+import { courseOnlyOfferCopy, courseHrefForSlug } from "@/lib/commerce/offer-policy";
 import { canCancelAbandonedCheckout } from "@/lib/commerce/payment-guards";
-import { getOrderForUser } from "@/lib/commerce/orders";
+import {
+  courseSlugFromOrderItem,
+  getOrderForUser,
+  orderItemsAreRetiredCourseOnlyIndividual,
+} from "@/lib/commerce/orders";
 import { decidePurchaseJourney } from "@/lib/commerce/purchase-journey";
 import { paidOrderStart } from "@/lib/commerce/purchase-cta";
 import { fetchPixPresentation, hasPresentablePix } from "@/lib/commerce/provider";
@@ -46,6 +51,7 @@ export default async function PurchaseDetailPage({ params }: { params: Promise<{
       providerPaymentId: row.providerPaymentId,
     })),
   });
+  const retiredIndividualOffer = orderItemsAreRetiredCourseOnlyIndividual(order.items);
   const journey = decidePurchaseJourney({
     orderStatus: order.status,
     payments: order.payments.map((row) => ({
@@ -55,6 +61,7 @@ export default async function PurchaseDetailPage({ params }: { params: Promise<{
       paymentMethodType: row.paymentMethodType,
     })),
     abandonable,
+    retiredIndividualOffer,
   });
   const awaitingPix = journey.kind === "pix_pending" && Boolean(payment?.providerPaymentId);
   const pix = awaitingPix && payment?.providerPaymentId ? await fetchPixPresentation(payment.providerPaymentId) : null;
@@ -63,6 +70,8 @@ export default async function PurchaseDetailPage({ params }: { params: Promise<{
     order.status === "PAID"
       ? paidOrderStart(order.items.map((row) => ({ productType: row.productType, lessonSlug: row.lesson?.slug ?? null })))
       : null;
+  const courseSlug = order.items.map((row) => courseSlugFromOrderItem(row)).find(Boolean) ?? null;
+  const courseHref = courseSlug ? courseHrefForSlug(courseSlug) : null;
 
   return (
     <Container className="max-w-2xl">
@@ -109,6 +118,8 @@ export default async function PurchaseDetailPage({ params }: { params: Promise<{
         journey={journey}
         accessHref={start?.href}
         accessCta={start?.cta}
+        courseHref={courseHref}
+        courseCta={courseOnlyOfferCopy.lessonGateCta}
       />
     </Container>
   );
