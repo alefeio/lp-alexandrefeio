@@ -48,8 +48,12 @@ test("a home mostra o sistema, as duas formações e as aulas gratuitas do catá
   assert.match(html, /Aprenda a transformar cliques em oportunidades/);
   assert.match(html, /Alexandre Feio/);
   assert.match(html, /#formacoes/);
-  assert.match(html, /#aulas-gratuitas/);
+  assert.match(html, /id="aulas-gratuitas"/);
+  assert.match(html, /\/aulas\/como-funciona-o-trafego-pago/);
+  assert.match(html, /\/aulas\/site-ajuda-a-vender/);
   assert.match(html, /#modalidades/);
+  assert.match(html, /modalidade=aplicar-orientacao/);
+  assert.match(html, /modalidade=delegar-implantacao/);
   assert.match(html, /Escolha o resultado que precisa agora/);
   assert.match(html, new RegExp(`/cursos/${TRAFFIC_COURSE_SLUG}`));
   assert.match(html, new RegExp(`/cursos/${SITES_COURSE_SLUG}`));

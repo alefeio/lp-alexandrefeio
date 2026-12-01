@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { submitLead } from "@/app/actions/submit-lead";
 import { leadObjectives } from "@/data/lead-objectives";
 import { siteConfig } from "@/data/site-config";
@@ -15,6 +15,14 @@ import { objectiveToServiceName, toServiceAnalyticsName } from "@/lib/service-an
 import { THANK_YOU_STORAGE_KEY } from "@/lib/thank-you";
 import { cn } from "@/lib/cn";
 import type { Service } from "@/types/content";
+
+const VALID_OBJECTIVES = new Set(leadObjectives.map((item) => item.value));
+
+function resolveObjective(preferred?: string | null, fallback?: string | null): string {
+  if (preferred && VALID_OBJECTIVES.has(preferred)) return preferred;
+  if (fallback && VALID_OBJECTIVES.has(fallback)) return fallback;
+  return "";
+}
 
 interface FormValues {
   name: string;
@@ -49,10 +57,39 @@ function firstName(name: string): string {
 
 export function LeadForm({
   selectedService,
+  initialObjective,
   submitLabel = siteConfig.ctas.final,
 }: {
   selectedService?: Service;
+  /** Modalidade pré-selecionada (ex.: query ?modalidade=). Visitante pode alterar. */
+  initialObjective?: string | null;
   submitLabel?: string;
+}) {
+  const searchParams = useSearchParams();
+  const modalityFromUrl = searchParams.get("modalidade");
+  const resolvedObjective = resolveObjective(modalityFromUrl ?? initialObjective, selectedService?.objectiveId);
+
+  return (
+    <LeadFormFields
+      key={`${selectedService?.id ?? "contato"}:${resolvedObjective || "none"}`}
+      selectedService={selectedService}
+      resolvedObjective={resolvedObjective}
+      scrollOnMount={Boolean(selectedService?.id || modalityFromUrl || initialObjective)}
+      submitLabel={submitLabel}
+    />
+  );
+}
+
+function LeadFormFields({
+  selectedService,
+  resolvedObjective,
+  scrollOnMount,
+  submitLabel,
+}: {
+  selectedService?: Service;
+  resolvedObjective: string;
+  scrollOnMount: boolean;
+  submitLabel: string;
 }) {
   const router = useRouter();
   const started = useRef(false);
@@ -60,27 +97,25 @@ export function LeadForm({
   const startedAt = useRef(0);
   const [values, setValues] = useState<FormValues>({
     ...EMPTY_VALUES,
-    objective: selectedService?.objectiveId ?? "",
+    objective: resolvedObjective,
   });
   const [errors, setErrors] = useState<LeadErrors>({});
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<FormStatus>("idle");
   const whatsappHref = buildWhatsAppUrl();
 
-  const selectedId = selectedService?.id;
-
   useEffect(() => {
     startedAt.current = Date.now();
   }, []);
 
   useEffect(() => {
-    if (!selectedId) return;
+    if (!scrollOnMount) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.getElementById("contato")?.scrollIntoView({
       behavior: reduce ? "auto" : "smooth",
       block: "start",
     });
-  }, [selectedId]);
+  }, [scrollOnMount]);
 
   function handleStart() {
     if (started.current || sessionStorage.getItem(FORM_START_KEY)) return;
@@ -114,8 +149,9 @@ export function LeadForm({
     const extra = String(new FormData(event.currentTarget).get("contact_extra") ?? "");
     const submissionId = crypto.randomUUID();
     const attribution = readStoredAttribution(sessionStorage.getItem(ATTRIBUTION_STORAGE_KEY));
+    // Modalidade escolhida no formulário tem prioridade sobre o serviço da página.
     const serviceName =
-      toServiceAnalyticsName(selectedService?.id) ?? objectiveToServiceName(values.objective) ?? undefined;
+      objectiveToServiceName(values.objective) ?? toServiceAnalyticsName(selectedService?.id) ?? undefined;
 
     sending.current = true;
     setLoading(true);
@@ -123,6 +159,7 @@ export function LeadForm({
     trackEvent("form_submit", {
       form_location: "contact_form",
       ...(serviceName ? { service_name: serviceName } : {}),
+      ...(values.objective ? { contact_modality: values.objective } : {}),
     });
 
     try {

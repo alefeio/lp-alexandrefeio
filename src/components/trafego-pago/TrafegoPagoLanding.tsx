@@ -1,10 +1,9 @@
-import { AcquisitionFlow } from "@/components/sections/AcquisitionFlow";
+import Image from "next/image";
 import { FinalCTA } from "@/components/sections/FinalCTA";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
 import { TrackedLink } from "@/components/ui/TrackedLink";
 import {
-  trafegoHeroFlow,
   trafegoPagoService,
   trafegoScenarios,
   trafegoSolution,
@@ -12,27 +11,51 @@ import {
 } from "@/data/trafego-pago";
 import { buttonClass, navigationLinkClass } from "@/lib/button-styles";
 
-export function TrafegoPagoLanding() {
+export function TrafegoPagoLanding({
+  coursePriceLabel,
+  initialObjective,
+}: {
+  coursePriceLabel?: string | null;
+  initialObjective?: string | null;
+}) {
   return (
     <>
-      <section id="topo" aria-labelledby="trafego-titulo" className="hero-stage final-stage scroll-mt-36 py-4 text-on-ink sm:py-16 lg:py-20">
-        <Container className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(18rem,0.95fr)] lg:gap-14">
+      <section
+        id="topo"
+        aria-labelledby="trafego-titulo"
+        className="relative isolate overflow-hidden bg-ink scroll-mt-36 py-4 text-on-ink sm:py-16 lg:min-h-[min(88vh,40rem)] lg:py-20"
+      >
+        <div className="absolute inset-0">
+          <Image
+            src="/media/editorial/landing-trafego-hero.jpg"
+            alt="Ambiente profissional de planejamento de campanhas de tráfego pago"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(105deg,rgba(11,18,32,0.9)_0%,rgba(11,18,32,0.7)_50%,rgba(11,18,32,0.42)_100%)]" />
+        </div>
+        <Container className="relative grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(18rem,0.95fr)] lg:gap-14">
           <div>
-            <p className="text-xs font-medium uppercase tracking-[0.16em] text-on-ink">Google Ads + Estratégia + Conversão</p>
+            <p className="text-xs font-medium uppercase tracking-[0.16em] text-on-ink">Implantação profissional</p>
             <h1
               id="trafego-titulo"
               className="mt-4 max-w-xl text-[2.05rem] font-semibold leading-[1.08] tracking-tight text-on-ink sm:text-5xl lg:text-[3.15rem]"
             >
               Gestão de Tráfego Pago para gerar oportunidades reais.
             </h1>
-            <div className="mt-3 flex flex-col gap-2 sm:mt-8 sm:flex-row sm:items-center sm:gap-3">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-on-ink-muted sm:text-lg">
+              Escopo claro, entrega na conta do cliente e solicitação de proposta sem checkout automático.
+            </p>
+            <div className="mt-6 flex flex-col gap-2 sm:mt-8 sm:flex-row sm:items-center sm:gap-3">
               <TrackedLink
-                href="#contato"
+                href="?modalidade=delegar-implantacao#contato"
                 event="service_interest"
-                params={{ service_name: "trafego_pago" }}
+                params={{ service_name: "delegar_implantacao" }}
                 className={buttonClass("primary", "w-full sm:w-auto")}
               >
-                Quero falar sobre meu projeto
+                Solicitar implantação
               </TrackedLink>
               <TrackedLink
                 href="#como-funciona"
@@ -40,14 +63,19 @@ export function TrafegoPagoLanding() {
                 params={{ cta_name: "trafego_como_funciona", cta_location: "trafego_hero", destination_type: "anchor" }}
                 className={navigationLinkClass("on-ink")}
               >
-                Entender como funciona
+                Ver escopo e entrega
               </TrackedLink>
             </div>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-on-ink-muted sm:text-lg">
-              Anúncios, página de destino e mensuração no mesmo plano. O clique só conta quando vira contato.
-            </p>
           </div>
-          <AcquisitionFlow steps={trafegoHeroFlow} label="Do anúncio à oportunidade." />
+          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-on-ink/20 shadow-[0_24px_60px_rgba(0,0,0,0.35)]">
+            <Image
+              src="/media/editorial/cover-trafego.jpg"
+              alt="Detalhe de painéis de campanha em notebook sobre mesa de trabalho"
+              fill
+              sizes="(max-width: 1024px) 100vw, 40vw"
+              className="object-cover"
+            />
+          </div>
         </Container>
       </section>
 
@@ -81,7 +109,7 @@ export function TrafegoPagoLanding() {
         <Container>
           <div className="max-w-2xl">
             <h2 id="trafego-solucao-titulo" className="text-[1.85rem] font-semibold leading-[1.15] tracking-tight sm:text-4xl">
-              Gestão de tráfego, com a estrutura que recebe o clique.
+              Escopo da implantação profissional.
             </h2>
             <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
               O trabalho principal é conduzir as campanhas. Site e landing page entram quando estão no caminho do resultado.
@@ -108,6 +136,18 @@ export function TrafegoPagoLanding() {
               <article key={scenario.title} className="border-t border-cta pt-5">
                 <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">{scenario.title}</h3>
                 <p className="mt-3 max-w-md text-base leading-relaxed text-muted">{scenario.description}</p>
+                {scenario.title.includes("não está preparado") ? (
+                  <p className="mt-5">
+                    <TrackedLink
+                      href="?modalidade=criar-site#contato"
+                      event="service_interest"
+                      params={{ service_name: "site_essencial" }}
+                      className={buttonClass("secondary")}
+                    >
+                      Preciso de landing page
+                    </TrackedLink>
+                  </p>
+                ) : null}
               </article>
             ))}
           </div>
@@ -117,7 +157,7 @@ export function TrafegoPagoLanding() {
       <Section id="como-funciona" titleId="trafego-processo-titulo">
         <Container>
           <h2 id="trafego-processo-titulo" className="max-w-2xl text-[1.85rem] font-semibold leading-[1.15] tracking-tight sm:text-4xl">
-            Como funciona.
+            Entrega e acompanhamento.
           </h2>
           <ol className="process-track mt-12" data-active="true">
             {trafegoSteps.map((step) => (
@@ -148,9 +188,11 @@ export function TrafegoPagoLanding() {
             <article className="border-t border-border pt-5">
               <h3 className="text-xl font-semibold tracking-tight">Aprender no meu ritmo</h3>
               <p className="mt-3 text-sm leading-relaxed text-muted">
-                Curso completo Tráfego Pago na Prática, com três aulas gratuitas e checkout da formação.
+                Curso completo Tráfego Pago na Prática, com três aulas gratuitas. A formação completa é a única oferta educacional paga deste curso.
               </p>
-              <p className="mt-4 text-sm font-medium">Fonte de preço: catálogo / admin</p>
+              <p className="mt-4 text-sm font-medium">
+                {coursePriceLabel ? `Formação completa · ${coursePriceLabel}` : "Consulte o preço da formação no curso"}
+              </p>
               <p className="mt-5">
                 <TrackedLink
                   href="/cursos/trafego-pago-na-pratica"
@@ -170,7 +212,7 @@ export function TrafegoPagoLanding() {
               <p className="mt-4 text-sm font-medium">Referência do piloto: R$ 349</p>
               <p className="mt-5">
                 <TrackedLink
-                  href="#contato"
+                  href="?modalidade=aplicar-orientacao#contato"
                   event="service_interest"
                   params={{ service_name: "aplicar_orientacao" }}
                   className={buttonClass("secondary")}
@@ -187,7 +229,7 @@ export function TrafegoPagoLanding() {
               <p className="mt-4 text-sm font-medium">Referência do piloto: R$ 1.490</p>
               <p className="mt-5">
                 <TrackedLink
-                  href="#contato"
+                  href="?modalidade=delegar-implantacao#contato"
                   event="service_interest"
                   params={{ service_name: "delegar_implantacao" }}
                   className={buttonClass("primary")}
@@ -213,20 +255,21 @@ export function TrafegoPagoLanding() {
             Anúncio e página são tratados juntos. Se a estrutura técnica atrapalha a campanha, o ajuste não precisa passar para outra pessoa.
           </p>
           <TrackedLink
-            href="#contato"
+            href="?modalidade=delegar-implantacao#contato"
             event="service_interest"
-            params={{ service_name: "trafego_pago" }}
+            params={{ service_name: "delegar_implantacao" }}
             className={buttonClass("primary", "mt-8 w-full sm:w-auto")}
           >
-            Quero falar sobre meu projeto
+            Solicitar proposta
           </TrackedLink>
         </Container>
       </Section>
 
       <FinalCTA
         selectedService={trafegoPagoService}
+        initialObjective={initialObjective}
         title="Vamos entender onde está o próximo gargalo da sua aquisição?"
-        description="Uma conversa sobre campanha, página e o que já dá para medir. Informe a modalidade de interesse no formulário."
+        description="Informe a modalidade de interesse. A seleção chega pré-preenchida quando você vem de orientação, implantação ou necessidade de landing page — e pode ser alterada antes do envio."
         microcopy="Sem compromisso. Sem cobrança automática de serviços."
         submitLabel="Enviar contato"
       />

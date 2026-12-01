@@ -26,11 +26,14 @@ test("a home e o tráfego pago têm uma ação principal e a alternativa vira na
   assert.match(hero, /buttonClass\("primary"/);
   assert.match(hero, /navigationLinkClass\("on-ink"\)/);
   assert.equal(hero.includes('buttonClass("secondary"'), false);
-  assert.match(traffic, /Quero falar sobre meu projeto/);
+  assert.match(traffic, /Solicitar implantação/);
   assert.match(traffic, /service_interest/);
   assert.match(traffic, /navigationLinkClass\("on-ink"\)/);
   assert.match(traffic, /cta_name: "trafego_como_funciona"/);
   assert.match(traffic, /id="modalidades"/);
+  assert.match(traffic, /modalidade=aplicar-orientacao/);
+  assert.match(traffic, /modalidade=delegar-implantacao/);
+  assert.equal(traffic.includes("Fonte de preço"), false);
   assert.match(catalog, /buttonClass\("primary"\)/);
   assert.match(catalog, /Conhecer \$\{name\}/);
   assert.equal(catalog.includes('buttonClass(started ? "primary" : "secondary")'), false);

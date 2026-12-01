@@ -1,5 +1,5 @@
 import { normalizeCartSelection } from "@/lib/commerce/cart-normalize";
-import { individualAcquisitionAllowed } from "@/lib/commerce/offer-policy";
+import { individualAcquisitionAllowed, isCourseOnlyEducationalOffer } from "@/lib/commerce/offer-policy";
 
 export type CommerceStatusName = "NOT_FOR_SALE" | "AVAILABLE";
 export type ProductTypeName = "LESSON" | "MODULE" | "COURSE";
@@ -191,7 +191,11 @@ export function quoteCart(input: {
     if (moduleCourse && !individualAcquisitionAllowed(moduleCourse.slug)) {
       return { ok: false, message: "Neste curso, a aquisição disponível é a formação completa.", code: "not_for_sale" };
     }
-    if (!compositionReady(moduleRow.paidLessonIds, input.lessons)) {
+    if (
+      !compositionReady(moduleRow.paidLessonIds, input.lessons, {
+        relaxCommerceStatus: Boolean(moduleCourse && isCourseOnlyEducationalOffer(moduleCourse.slug)),
+      })
+    ) {
       return { ok: false, message: "Este módulo ainda não está à venda.", code: "not_for_sale" };
     }
     items.push(
@@ -214,7 +218,11 @@ export function quoteCart(input: {
     if (!course || !forSale(course.status, course.commerceStatus, course.bundlePriceCents)) {
       return { ok: false, message: "Este curso não está à venda.", code: "not_for_sale" };
     }
-    if (!compositionReady(course.paidLessonIds, input.lessons)) {
+    if (
+      !compositionReady(course.paidLessonIds, input.lessons, {
+        relaxCommerceStatus: isCourseOnlyEducationalOffer(course.slug),
+      })
+    ) {
       return { ok: false, message: "Este curso ainda não está à venda.", code: "not_for_sale" };
     }
     items.push(
@@ -249,21 +257,23 @@ export function quoteCart(input: {
 
 /**
  * Composição do pacote ≠ disponibilidade de aquisição individual.
- * Exige aula PAID publicada com preço de lista válido; não exige commerceStatus AVAILABLE
- * (oferta única pode bloquear avulso sem invalidar o COURSE completo).
+ * Demais cursos: mantém forSale (PUBLISHED + AVAILABLE + preço).
+ * Piloto de oferta única: relaxa AVAILABLE nas aulas componentes para o COURSE
+ * completo continuar cotável enquanto o avulso permanece bloqueado na política.
  */
-function compositionReady(lessonIds: string[], lessons: SaleLesson[]) {
+function compositionReady(
+  lessonIds: string[],
+  lessons: SaleLesson[],
+  options?: { relaxCommerceStatus?: boolean },
+) {
   if (lessonIds.length === 0) return false;
   return lessonIds.every((id) => {
     const lesson = lessons.find((item) => item.id === id);
-    return Boolean(
-      lesson &&
-        lesson.accessType === "PAID" &&
-        lesson.status === "PUBLISHED" &&
-        lesson.priceCents != null &&
-        Number.isInteger(lesson.priceCents) &&
-        lesson.priceCents > 0,
-    );
+    if (!lesson || lesson.accessType !== "PAID" || lesson.status !== "PUBLISHED") return false;
+    if (options?.relaxCommerceStatus) {
+      return lesson.priceCents != null && Number.isInteger(lesson.priceCents) && lesson.priceCents > 0;
+    }
+    return forSale(lesson.status, lesson.commerceStatus, lesson.priceCents);
   });
 }
 

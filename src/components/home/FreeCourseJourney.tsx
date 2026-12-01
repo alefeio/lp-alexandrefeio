@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { AcquisitionLink } from "@/components/analytics/AcquisitionLink";
 import { Container } from "@/components/ui/Container";
 import { buttonClass } from "@/lib/button-styles";
@@ -8,16 +9,23 @@ import { SITES_COURSE_SLUG } from "@/lib/learning/sites-course";
 
 const order = [TRAFFIC_COURSE_SLUG, SITES_COURSE_SLUG] as const;
 
-const labels: Record<(typeof order)[number], { title: string; cta: string; highlights: string[] }> = {
+const labels: Record<
+  (typeof order)[number],
+  { title: string; cta: string; highlights: string[]; thumbSrc: string; thumbAlt: string }
+> = {
   [TRAFFIC_COURSE_SLUG]: {
     title: "TRÁFEGO PAGO",
     cta: "Começar Tráfego Pago",
     highlights: ["Mapa de tráfego", "Escolha de canal", "Diagnóstico de prontidão"],
+    thumbSrc: "/media/editorial/thumb-aula-trafego.jpg",
+    thumbAlt: "Ambiente de trabalho com análise de campanha de tráfego pago",
   },
   [SITES_COURSE_SLUG]: {
     title: "SITES QUE CONVERTEM",
     cta: "Começar Sites que Convertem",
     highlights: ["Mapa de conversão", "Estrutura digital ideal", "Diagnóstico da página"],
+    thumbSrc: "/media/editorial/thumb-aula-sites.jpg",
+    thumbAlt: "Estúdio com monitor mostrando estrutura de página de conversão",
   },
 };
 
@@ -44,26 +52,32 @@ export function FreeCourseJourney({ courses }: { courses: CourseCatalogCard[] })
               ? meta.highlights
               : (experience?.lessons.slice(0, 3).map((lesson) => lesson.outcome) ?? []);
             return (
-              <article key={course.id} className="min-w-0 rounded-2xl border border-border bg-surface p-5 sm:p-6">
-                <h3 className="text-sm font-medium uppercase tracking-[0.14em] text-cta">{meta.title}</h3>
-                <p className="mt-3 text-base font-medium">{course.freeLessonCount} aulas gratuitas</p>
-                <ul className="mt-4 grid gap-2">
-                  {outcomes.map((item) => (
-                    <li key={item} className="text-sm leading-relaxed">
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-6">
-                  <AcquisitionLink
-                    className={buttonClass("primary", "w-full sm:w-auto")}
-                    href={`/aulas/${first.slug}`}
-                    event="course_free_start"
-                    payload={{ course_slug: course.slug, lesson_slug: first.slug, cta_name: "comecar_gratuitamente" }}
-                  >
-                    {meta.cta}
-                  </AcquisitionLink>
-                </p>
+              <article key={course.id} className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface">
+                <div className="relative aspect-[16/9] overflow-hidden bg-ink/5">
+                  <Image src={meta.thumbSrc} alt={meta.thumbAlt} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+                </div>
+                <div className="p-5 sm:p-6">
+                  <h3 className="text-sm font-medium uppercase tracking-[0.14em] text-cta">{meta.title}</h3>
+                  <p className="mt-3 text-base font-medium">{course.freeLessonCount} aulas gratuitas</p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">Primeira aula: {first.title}</p>
+                  <ul className="mt-4 grid gap-2">
+                    {outcomes.map((item) => (
+                      <li key={item} className="text-sm leading-relaxed">
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-6">
+                    <AcquisitionLink
+                      className={buttonClass("primary", "w-full sm:w-auto")}
+                      href={`/aulas/${first.slug}`}
+                      event="course_free_start"
+                      payload={{ course_slug: course.slug, lesson_slug: first.slug, cta_name: "comecar_gratuitamente" }}
+                    >
+                      {meta.cta}
+                    </AcquisitionLink>
+                  </p>
+                </div>
               </article>
             );
           })}
