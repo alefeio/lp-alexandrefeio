@@ -15,11 +15,15 @@ export function PurchaseJourneyActions({
   journey,
   accessHref,
   accessCta,
+  courseHref,
+  courseCta,
 }: {
   orderId: string;
   journey: PurchaseJourneyState;
   accessHref?: string | null;
   accessCta?: string | null;
+  courseHref?: string | null;
+  courseCta?: string | null;
 }) {
   const router = useRouter();
   const [message, setMessage] = useState<string | null>(null);
@@ -82,6 +86,12 @@ export function PurchaseJourneyActions({
             Ver meu aprendizado
           </Link>
         </div>
+      ) : null}
+
+      {journey.primaryCta === "view_course" && courseHref ? (
+        <Link className={buttonClass("primary")} href={courseHref}>
+          {courseCta ?? "Conhecer o curso completo"}
+        </Link>
       ) : null}
 
       {journey.showRefreshStatus ? <RefreshPayment orderId={orderId} pending emphasis={journey.primaryCta === "refresh_status"} /> : null}

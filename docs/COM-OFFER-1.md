@@ -1,104 +1,120 @@
-# COM-OFFER-1.1 + UX-COM-1.1
+# COM-OFFER-1.2 — Fechamento técnico para release
 
 Branch: `feature/com-offer-1-commercial-redesign`  
 BASE: `8971c7ce5a98a84ea98870c345229c27e175df43`  
 PR: [#35](https://github.com/alefeio/lp-alexandrefeio/pull/35) (draft)
 
-## Decisões de arquitetura
+## Decisões de arquitetura (preservadas + Gate A)
 
 - Oferta única (piloto) apenas para `trafego-pago-na-pratica`.
 - Política em `src/lib/commerce/offer-policy.ts` — não usa `NOT_FOR_SALE` nas aulas para esconder avulso.
-- `compositionReady` **isolado ao piloto**: demais cursos exigem `forSale` (PUBLISHED + AVAILABLE + preço); o piloto relaxa AVAILABLE nas aulas componentes para o COURSE completo continuar cotável.
-- Quote rejeita LESSON/MODULE do curso piloto; COURSE completo permanece.
-- Pedidos avulsos anteriores: ver `legacyIndividualOrderPolicy` (pago, pendente, desconhecido, recusado, cancelado, nova aquisição). Sem cancelamento automático; direitos adquiridos preservados.
-- Destaques da home em `src/lib/home/home-highlights.ts` (config centralizada, sem CMS).
-- Modalidades de serviço via `?modalidade=` + objetivos de lead (orientação / implantação / landing page).
+- `quoteCart` bloqueia novas aquisições LESSON/MODULE do piloto; COURSE completo permanece.
+- **1.2 Gate A:** `preparePaymentAttempt` bloqueia tentativa *fresh* (`create_new` / `continue_same`) em pedidos avulsos legados do piloto sem cobrança recuperável (`offer_retired_individual`).
+- Cobrança recuperável (`providerPaymentId` ou `outcome_unknown` / `charge_dispatched`) continua com `reuse_provider` / `resume_idempotent` — sem cancelamento automático.
+- Pedidos avulsos stale **não** bloqueiam overlap do checkout COURSE completo.
+- UX de pedido: jornada `offer_retired` + CTA “Conhecer o curso completo”.
+- Créditos elegíveis, entitlements pagos, snapshots e histórico preservados.
 
-## Direção de arte
+## Gate A — Pedidos avulsos legados
 
-- Hero imersivo ~100vh desktop (`svh` / min-height adaptativo no mobile).
-- Seleção manual de destaques (sem autoplay); semântica `radiogroup`/`radio` com setas de teclado.
-- Sem fotografia pessoal do fundador nas superfícies públicas alteradas.
-- Capas e miniaturas editoriais em `public/media/editorial/` (home, landing do curso, serviços, resultados).
+| Cenário | Resultado |
+|---|---|
+| PENDING sem cobrança recuperável | `preparePaymentAttempt` → `offer_retired_individual` |
+| PENDING com `outcome_unknown` | `resume_idempotent` permitido |
+| Pedido PAID + entitlement | `already_paid`; entitlement ativo |
+| Overlap stale vs COURSE | COURSE criado normalmente |
+| Quote LESSON novo | continua bloqueado |
 
-## Origem e licença das imagens
+Teste database-live: `commerce-legacy-individual.database.test.ts` (allowlist `commerce-isolated`).
 
-Ver `src/lib/home/home-highlights.ts` → `homeMediaLicenses`.  
-Ativos gerados para a plataforma; **não** há atribuição de exclusividade jurídica de stock de terceiros.
+## Gate B — Checkout com crédito
 
-## Clareza comercial
+Fixture: `scripts/seed-com-offer-credit-fixture.ts` em `commerce_qa`.
 
-- Preço público da formação vem do catálogo/admin (`bundlePriceCents`).
-- Removido texto técnico “Fonte de preço: catálogo / admin”.
-- Superfícies de aquisição do piloto não exibem preço avulso de aula/módulo.
-- Históricos de compra preservam valores legítimos.
+| Campo | Valor |
+|---|---|
+| Aula paga elegível | R$ 29,90 |
+| Curso completo | R$ 99,90 |
+| Crédito aplicado | R$ 29,90 |
+| Valor final | R$ 70,00 |
 
-## Contato por modalidade
+Evidências: `checkout-credit-70.png`, `purchase-credit-breakdown.png`, `mobile-checkout-credit.png`.  
+Sem cobrança real (formulário MP de teste não submetido). Entitlement da aula paga permanece ativo.
 
-- CTAs de orientação → `/trafego-pago?modalidade=aplicar-orientacao#contato`
-- CTAs de implantação → `/trafego-pago?modalidade=delegar-implantacao#contato`
-- Necessidade de landing page → `?modalidade=criar-site#contato`
-- Visitante pode alterar o objetivo antes do envio.
-- `form_submit` registra `contact_modality` + `service_name` derivado do objetivo.
+## Gate C — Desempenho de laboratório
 
-## Mensuração
+Servidor: `next start` (produção), não Turbopack dev.  
+Instrumentação: `scripts/measure-lab-cwv.mjs` via PerformanceObserver (LCP/CLS). `loadEventEnd` só contextual.  
+Condições: Chrome headless, cache desabilitado, sem throttling de rede, 3 runs → mediana.
 
-- Eventos: `home_highlight_view`, `home_highlight_select`, `home_highlight_click`.
-- CTA de aula gratuita aponta para `/aulas/<primeira-aula>` e usa `course_free_start` com `lesson_slug`.
-- Clique capturado no `AcquisitionLink` (mouse/toque/teclado), sem depender de span interno.
-- Destino propagado via `journeyPath` / Jornada do Produto; GA4/GTM/Ads preservados; consentimento respeitado.
-- Abertura efetiva do conteúdo: evento de visualização da aula (existente), não o clique que só navega âncora.
+### Medianas HEAD (produção local :3010)
 
-## Hydration / PlatformShell
+| Página | Viewport | LCP (ms) | CLS |
+|---|---|---:|---:|
+| Home | desktop 1365 | 1080 | 0.000 |
+| Home | mobile 390 | 224 | 0.000 |
+| Landing curso | desktop | 640 | 0.000 |
+| Landing curso | mobile | 564 | 0.000 |
+| Serviços | desktop | 480 | 0.000 |
+| Serviços | mobile | 344 | 0.000 |
 
-Investigado: o warning residual do `PlatformShell`/`ConsentProvider` **não** bloqueia consentimento, navegação nem coleta nesta entrega. Manutenção posterior.
+### Medianas BASE (`8971c7c`, :3011)
 
-## Homologação (Gate G)
+| Página | Viewport | LCP (ms) | CLS |
+|---|---|---:|---:|
+| Home | desktop | 1520 | 0.000 |
+| Home | mobile | 376 | 0.000 |
+| Landing curso | desktop | 348 | 0.000 |
+| Landing curso | mobile | 564 | 0.000 |
+| Serviços | desktop | 488 | 0.000 |
+| Serviços | mobile | 500 | 0.000 |
+
+Metas de referência (lab): LCP ≤ 2,5 s · CLS ≤ 0,1 — **atingidas** em todos os cenários medidos.  
+Não confundir com métricas de campo / RUM.
+
+JSON bruto: `docs/evidence/com-offer-1/lab-cwv-HEAD.json`, `lab-cwv-BASE.json`.
+
+## Gate D — Evidências mobile
+
+| Arquivo | Conteúdo |
+|---|---|
+| `mobile-home-360.png` / `mobile-home-390.png` | Home |
+| `mobile-highlight-sites.png` / `mobile-highlight-empresas.png` | Destaques selecionáveis (+ tráfego em home) |
+| `mobile-cookie-banner.png` | Banner de cookies |
+| `mobile-vitrine-cursos.png` | Vitrine |
+| `mobile-aulas-gratuitas.png` | Aulas gratuitas |
+| `mobile-course-landing.png` | Landing do curso |
+| `mobile-services-form.png` | Serviços + formulário por modalidade |
+| `mobile-checkout-credit.png` | Checkout com crédito |
+
+Sem overflow horizontal perceptível; tipografia legível em 360/390.
+
+## Gate E — Isolamento
+
+- Banco: `commerce_qa` @ `127.0.0.1:55434` · `valueHash12=23a0ceee5e80` · Postgres 17 · `productionHostMatch=false`
+- `MERCADO_PAGO_ENV=test` + chaves fictícias `APP_USR-example-*`
+- `RESEND_API_KEY` ausente no runtime de homologação; testes usam `setPurchaseEmailSenderForTests` (transporte mock, sem envio externo). Rejeição de `@example.com` **não** é o mecanismo de isolamento.
+
+## Homologação
 
 | Check | Resultado |
 |---|---|
-| Lint | PASS |
-| Typecheck | PASS |
-| Build | PASS |
-| Unit (909 pass / 1 skip) | PASS |
-| Database-live `commerce-isolated` | PASS (commerce + AI idempotency com flags isoladas) |
-| Runtime local | `http://localhost:3010` + `commerce_qa` @ `127.0.0.1:55434` |
-
-Identidade sanitizada do isolado:
-
-- host `127.0.0.1` · port `55434` · database `commerce_qa`
-- `valueHash12=23a0ceee5e80` · `userFingerprint=9a99c34fcc28`
-- Postgres `17.12` · `productionHostMatch=false`
-
-## Métricas LCP/CLS (laboratório)
-
-Condições: Chromium embutido Cursor, localhost:3010, cache frio parcial, consentimento aceito.
-
-| Página | Mediana loadEventEnd (3×, ms) | Nota |
-|---|---|---|
-| `/` | ~12–15k (dev Turbopack) | Lab only — não confundir com campo |
-| `/cursos/trafego-pago-na-pratica` | similar ordem | CLS visual: hero full-bleed estável; sem autoplay |
-
-CLS: sem deslocamento perceptível no hero após seleção manual (troca de imagem com overlay fixo).  
-**Não** usar estes números como métrica de campo / Core Web Vitals de produção.
-
-## Evidências
-
-`docs/evidence/com-offer-1/` — ver `README.md`.
+| Lint / typecheck / build | a validar no CI pós-push |
+| Unitários | a validar no CI pós-push |
+| Database-live `commerce-isolated` | inclui legado avulso (local PASS no Gate A) |
+| Runtime | `next start` :3010 + commerce_qa |
 
 ## Limitações
 
-- Admin de destaques / CMS: não nesta sprint.
-- COM-CREDIT-1: não iniciada; créditos de upgrade existentes preservados.
-- Checkout com crédito fictício elegível: coberto por testes unitários/database-live; evidência visual de checkout omitida nesta rodada (sessão admin sem fixture de crédito dedicada na UI).
-- Mobile viewport formal: capturas desktop + CSS responsivo; evidência mobile dedicada pode complementar.
-- Sem merge / Production / migration Production nesta entrega.
-- E-mails reais: não enviados nos testes (Resend rejeita `@example.com`).
+- PR #35 permanece draft; sem merge / migration Production / Ads / COM-CREDIT-1.
+- Fixture de crédito e módulo sintético ficam no `commerce_qa` (não Production).
+- Brick MP de teste pode falhar ao carregar com chave fictícia; valor R$ 70,00 já confirmado na UI sem criar cobrança.
+- Métricas são de laboratório local (máquina do desenvolvedor), não Core Web Vitals de campo.
+- Direção visual não foi alterada nesta rodada.
 
 ## GO / NO-GO
 
 | Decisão | Escopo |
 |---|---|
-| **GO** | Aceite do proprietário para gates A–F em PR draft #35 após revisão das evidências |
-| **HOLD** | Merge / Production / campanhas Ads |
-| **NO-GO** | Cobrança real, migration Production, reabrir COM-AUDIT-1 / PR #33 |
+| GO técnico isolado | Gates A–E em commerce_qa + lab CWV |
+| NO-GO Production | Sem publicação / merge / cobrança real |

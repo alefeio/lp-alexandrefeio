@@ -1496,7 +1496,7 @@ test("HTTP 402 estruturado extrai status_detail e códigos sem dados sensíveis"
   assert.match(userMessageForProviderRejection(diagnostics), /risco|provedor/i);
 });
 
-test("jornada do pedido cobre pendente, rejeitado, Pix, incerto, cancelado e pago", () => {
+test("jornada do pedido cobre pendente, rejeitado, Pix, incerto, cancelado, oferta encerrada e pago", () => {
   assert.equal(
     decidePurchaseJourney({
       orderStatus: "PENDING_PAYMENT",
@@ -1504,6 +1504,31 @@ test("jornada do pedido cobre pendente, rejeitado, Pix, incerto, cancelado e pag
       abandonable: true,
     }).primaryCta,
     "continue_payment",
+  );
+  assert.equal(
+    decidePurchaseJourney({
+      orderStatus: "PENDING_PAYMENT",
+      payments: [],
+      abandonable: true,
+      retiredIndividualOffer: true,
+    }).kind,
+    "offer_retired",
+  );
+  assert.equal(
+    decidePurchaseJourney({
+      orderStatus: "PENDING_PAYMENT",
+      payments: [
+        {
+          status: "PENDING",
+          providerStatus: "outcome_unknown",
+          providerPaymentId: null,
+          paymentMethodType: null,
+        },
+      ],
+      abandonable: false,
+      retiredIndividualOffer: true,
+    }).kind,
+    "uncertain",
   );
   assert.equal(
     decidePurchaseJourney({

@@ -6,9 +6,16 @@ import { quoteCart, type CartLine } from "@/lib/commerce/quote";
 import {
   canCancelAbandonedCheckout,
   collectLessonIdsFromOrderItems,
+  hasRecoverableOpenCharge,
   isUncertainProviderStatus,
   lessonSetsOverlap,
 } from "@/lib/commerce/payment-guards";
+import {
+  courseOnlyOfferCopy,
+  isCourseOnlyEducationalOffer,
+  isCourseOnlyIndividualProductType,
+  isRetiredCourseOnlyIndividualOrder,
+} from "@/lib/commerce/offer-policy";
 import { UNCERTAIN_PAYMENT_MESSAGE } from "@/lib/commerce/provider";
 import { formatPriceCents } from "@/lib/learning/money";
 import { deliverPurchaseEmail } from "@/lib/email/purchase-mail";
@@ -140,9 +147,82 @@ async function grantItem(tx: Prisma.TransactionClient, userId: string, orderItem
   }
 }
 
+/** Resolve slug do curso para itens avulsos (LESSON/MODULE) dentro de uma transação. */
+export async function resolveCourseSlugsByItemId(
+  tx: Prisma.TransactionClient,
+  items: ReadonlyArray<{
+    id?: string;
+    productType: string;
+    lessonId: string | null;
+    moduleId: string | null;
+    courseId: string | null;
+  }>,
+): Promise<Map<string, string>> {
+  const byKey = new Map<string, string>();
+  const individuals = items.filter((item) => isCourseOnlyIndividualProductType(item.productType));
+  if (individuals.length === 0) return byKey;
+
+  const moduleIds = individuals.map((item) => item.moduleId).filter((id): id is string => Boolean(id));
+  const lessonIds = individuals.map((item) => item.lessonId).filter((id): id is string => Boolean(id));
+  const courseIdsDirect = individuals.map((item) => item.courseId).filter((id): id is string => Boolean(id));
+
+  const modules =
+    moduleIds.length > 0
+      ? await tx.module.findMany({
+          where: { id: { in: moduleIds } },
+          select: { id: true, course: { select: { slug: true } } },
+        })
+      : [];
+  const lessons =
+    lessonIds.length > 0
+      ? await tx.lesson.findMany({
+          where: { id: { in: lessonIds } },
+          select: { id: true, module: { select: { course: { select: { slug: true } } } } },
+        })
+      : [];
+  const courses =
+    courseIdsDirect.length > 0
+      ? await tx.course.findMany({ where: { id: { in: courseIdsDirect } }, select: { id: true, slug: true } })
+      : [];
+
+  const moduleSlug = new Map(modules.map((row) => [row.id, row.course.slug]));
+  const lessonSlug = new Map(lessons.map((row) => [row.id, row.module.course.slug]));
+  const courseSlug = new Map(courses.map((row) => [row.id, row.slug]));
+
+  for (const item of individuals) {
+    const key = item.id ?? `${item.productType}:${item.lessonId ?? item.moduleId ?? item.courseId ?? ""}`;
+    const slug =
+      (item.lessonId ? lessonSlug.get(item.lessonId) : undefined) ??
+      (item.moduleId ? moduleSlug.get(item.moduleId) : undefined) ??
+      (item.courseId ? courseSlug.get(item.courseId) : undefined);
+    if (slug) byKey.set(key, slug);
+  }
+  return byKey;
+}
+
+export async function orderIsRetiredCourseOnlyIndividual(
+  tx: Prisma.TransactionClient,
+  items: ReadonlyArray<{
+    id?: string;
+    productType: string;
+    lessonId: string | null;
+    moduleId: string | null;
+    courseId: string | null;
+  }>,
+): Promise<boolean> {
+  if (!items.some((item) => isCourseOnlyIndividualProductType(item.productType))) return false;
+  const slugs = await resolveCourseSlugsByItemId(tx, items);
+  const annotated = items.map((item) => {
+    const key = item.id ?? `${item.productType}:${item.lessonId ?? item.moduleId ?? item.courseId ?? ""}`;
+    return { ...item, courseSlug: slugs.get(key) ?? null };
+  });
+  return isRetiredCourseOnlyIndividualOrder(annotated);
+}
+
 /**
  * Impede novo checkout enquanto existir pedido PENDING_PAYMENT com aulas sobrepostas.
  * Usa OrderItemLesson (aulas efetivas), não só chaves LESSON/MODULE/COURSE do SKU.
+ * Pedidos avulsos do piloto sem cobrança recuperável não bloqueiam o COURSE completo.
  */
 export async function findOverlappingPendingCheckout(
   tx: Prisma.TransactionClient,
@@ -160,13 +240,17 @@ export async function findOverlappingPendingCheckout(
     include: {
       items: {
         select: {
+          id: true,
+          productType: true,
           lessonId: true,
+          moduleId: true,
+          courseId: true,
           lessons: { select: { lessonId: true } },
         },
       },
       payments: {
         where: { status: { in: ["PENDING", "IN_PROCESS"] } },
-        select: { providerStatus: true, providerPaymentId: true },
+        select: { status: true, providerStatus: true, providerPaymentId: true },
       },
     },
     orderBy: { createdAt: "desc" },
@@ -175,6 +259,11 @@ export async function findOverlappingPendingCheckout(
   for (const order of candidates) {
     const orderLessonIds = collectLessonIdsFromOrderItems(order.items);
     if (!lessonSetsOverlap(cartLessonIds, orderLessonIds)) continue;
+    const recoverable = hasRecoverableOpenCharge(order.payments);
+    if (!recoverable && (await orderIsRetiredCourseOnlyIndividual(tx, order.items))) {
+      // Pedido histórico avulso do piloto sem cobrança recuperável: não impede COURSE.
+      continue;
+    }
     const uncertain = order.payments.some(
       (payment) => isUncertainProviderStatus(payment.providerStatus) || Boolean(payment.providerPaymentId),
     );
@@ -401,6 +490,16 @@ export async function preparePaymentAttempt(
       : null;
 
     const decision = decidePaymentAttempt(open);
+    const createsFreshRemoteCharge =
+      decision.action === "create_new" || decision.action === "continue_same";
+    if (createsFreshRemoteCharge && (await orderIsRetiredCourseOnlyIndividual(tx, order.items))) {
+      return {
+        ok: false as const,
+        message: courseOnlyOfferCopy.legacyFreshChargeBlocked,
+        code: "offer_retired_individual" as const,
+      };
+    }
+
     if (decision.action === "reuse_provider" || decision.action === "continue_same" || decision.action === "resume_idempotent") {
       return {
         ok: true as const,
@@ -471,10 +570,50 @@ export async function getOrderForUser(userId: string, orderId: string) {
   return getPrisma().order.findFirst({
     where: { id: orderId, userId },
     include: {
-      items: { include: { lesson: { select: { slug: true } } } },
+      items: {
+        include: {
+          lesson: {
+            select: {
+              slug: true,
+              module: { select: { course: { select: { slug: true } } } },
+            },
+          },
+          module: { select: { course: { select: { slug: true } } } },
+          course: { select: { slug: true } },
+        },
+      },
       payments: { orderBy: { createdAt: "desc" } },
     },
   });
+}
+
+/** Slug do curso associado a um item (COURSE direto ou via MODULE/LESSON). */
+export function courseSlugFromOrderItem(item: {
+  productType: string;
+  course?: { slug: string } | null;
+  module?: { course: { slug: string } } | null;
+  lesson?: { module?: { course: { slug: string } } | null } | null;
+}): string | null {
+  if (item.course?.slug) return item.course.slug;
+  if (item.module?.course?.slug) return item.module.course.slug;
+  if (item.lesson?.module?.course?.slug) return item.lesson.module.course.slug;
+  return null;
+}
+
+export function orderItemsAreRetiredCourseOnlyIndividual(
+  items: ReadonlyArray<{
+    productType: string;
+    course?: { slug: string } | null;
+    module?: { course: { slug: string } } | null;
+    lesson?: { module?: { course: { slug: string } } | null } | null;
+  }>,
+): boolean {
+  return isRetiredCourseOnlyIndividualOrder(
+    items.map((item) => ({
+      productType: item.productType,
+      courseSlug: courseSlugFromOrderItem(item),
+    })),
+  );
 }
 
 export async function listOrdersForUser(userId: string) {
@@ -527,6 +666,17 @@ export async function getResumeCheckoutForUser(userId: string, orderId: string) 
     return { ok: false as const, message: "Este pedido não aceita continuar o pagamento.", code: "not_chargeable" as const };
   }
   const open = order.payments.filter((payment) => payment.status === "PENDING" || payment.status === "IN_PROCESS");
+  const recoverable = hasRecoverableOpenCharge(open);
+  if (!recoverable && orderItemsAreRetiredCourseOnlyIndividual(order.items)) {
+    const courseSlug =
+      order.items.map((item) => courseSlugFromOrderItem(item)).find((slug) => slug && isCourseOnlyEducationalOffer(slug)) ?? null;
+    return {
+      ok: false as const,
+      message: courseOnlyOfferCopy.legacyFreshChargeBlocked,
+      code: "offer_retired_individual" as const,
+      courseSlug,
+    };
+  }
   const uncertain = open.some(
     (payment) => isUncertainProviderStatus(payment.providerStatus) || Boolean(payment.providerPaymentId && payment.paymentMethodType !== "PIX"),
   );

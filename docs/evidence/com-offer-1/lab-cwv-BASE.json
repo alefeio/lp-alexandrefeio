@@ -1,0 +1,150 @@
+{
+  "generatedAt": "2026-12-01T07:03:20.179Z",
+  "base": "http://localhost:3011",
+  "rows": [
+    {
+      "label": "BASE",
+      "page": "home",
+      "path": "/",
+      "viewport": "desktop",
+      "width": 1365,
+      "height": 900,
+      "runs": 3,
+      "lcpMs": [
+        2164,
+        968,
+        1520
+      ],
+      "cls": [
+        0.0009721444901691815,
+        0,
+        0
+      ],
+      "lcpMedianMs": 1520,
+      "clsMedian": 0,
+      "cache": "disabled",
+      "throttling": "none (lab local)",
+      "note": "PerformanceObserver LCP/CLS; loadEventEnd não usado como proxy"
+    },
+    {
+      "label": "BASE",
+      "page": "home",
+      "path": "/",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "runs": 3,
+      "lcpMs": [
+        272,
+        376,
+        708
+      ],
+      "cls": [
+        0,
+        0,
+        0
+      ],
+      "lcpMedianMs": 376,
+      "clsMedian": 0,
+      "cache": "disabled",
+      "throttling": "none (lab local)",
+      "note": "PerformanceObserver LCP/CLS; loadEventEnd não usado como proxy"
+    },
+    {
+      "label": "BASE",
+      "page": "course",
+      "path": "/cursos/trafego-pago-na-pratica",
+      "viewport": "desktop",
+      "width": 1365,
+      "height": 900,
+      "runs": 3,
+      "lcpMs": [
+        488,
+        296,
+        348
+      ],
+      "cls": [
+        0,
+        0,
+        0
+      ],
+      "lcpMedianMs": 348,
+      "clsMedian": 0,
+      "cache": "disabled",
+      "throttling": "none (lab local)",
+      "note": "PerformanceObserver LCP/CLS; loadEventEnd não usado como proxy"
+    },
+    {
+      "label": "BASE",
+      "page": "course",
+      "path": "/cursos/trafego-pago-na-pratica",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "runs": 3,
+      "lcpMs": [
+        332,
+        564,
+        844
+      ],
+      "cls": [
+        0,
+        0,
+        0
+      ],
+      "lcpMedianMs": 564,
+      "clsMedian": 0,
+      "cache": "disabled",
+      "throttling": "none (lab local)",
+      "note": "PerformanceObserver LCP/CLS; loadEventEnd não usado como proxy"
+    },
+    {
+      "label": "BASE",
+      "page": "services",
+      "path": "/trafego-pago",
+      "viewport": "desktop",
+      "width": 1365,
+      "height": 900,
+      "runs": 3,
+      "lcpMs": [
+        1248,
+        392,
+        488
+      ],
+      "cls": [
+        0.00000345679012345679,
+        0,
+        0
+      ],
+      "lcpMedianMs": 488,
+      "clsMedian": 0,
+      "cache": "disabled",
+      "throttling": "none (lab local)",
+      "note": "PerformanceObserver LCP/CLS; loadEventEnd não usado como proxy"
+    },
+    {
+      "label": "BASE",
+      "page": "services",
+      "path": "/trafego-pago",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "runs": 3,
+      "lcpMs": [
+        500,
+        368,
+        628
+      ],
+      "cls": [
+        0.00027785072904230163,
+        0,
+        0
+      ],
+      "lcpMedianMs": 500,
+      "clsMedian": 0,
+      "cache": "disabled",
+      "throttling": "none (lab local)",
+      "note": "PerformanceObserver LCP/CLS; loadEventEnd não usado como proxy"
+    }
+  ]
+}

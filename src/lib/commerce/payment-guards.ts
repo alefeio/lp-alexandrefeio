@@ -320,6 +320,20 @@ export type AbandonedPaymentLike = {
 };
 
 /**
+ * Cobrança recuperável / reconciliável: já tem id remoto ou status incerto
+ * (despachado / outcome_unknown). Permite resume_idempotent / reuse_provider /
+ * reconciliação — não é tentativa "fresh".
+ */
+export function hasRecoverableOpenCharge(
+  payments: ReadonlyArray<AbandonedPaymentLike>,
+): boolean {
+  return payments.some(
+    (payment) =>
+      Boolean(payment.providerPaymentId) || isUncertainProviderStatus(payment.providerStatus),
+  );
+}
+
+/**
  * Checkout abandonado = pedido ainda PENDING_PAYMENT sem despacho/incerteza
  * e sem pagamento do provedor. Nunca cancela charge_dispatched / outcome_unknown / provider id.
  */
