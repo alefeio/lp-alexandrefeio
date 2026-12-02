@@ -14,6 +14,7 @@ import {
 import { decidePurchaseJourney } from "@/lib/commerce/purchase-journey";
 import { paidOrderStart } from "@/lib/commerce/purchase-cta";
 import { fetchPixPresentation, hasPresentablePix } from "@/lib/commerce/provider";
+import { getPrisma } from "@/lib/db/prisma";
 import { formatPriceCents } from "@/lib/learning/money";
 
 export const metadata = { title: "Pedido" };
@@ -72,6 +73,25 @@ export default async function PurchaseDetailPage({ params }: { params: Promise<{
       : null;
   const courseSlug = order.items.map((row) => courseSlugFromOrderItem(row)).find(Boolean) ?? null;
   const courseHref = courseSlug ? courseHrefForSlug(courseSlug) : null;
+  const courseItem = order.items.find((row) => row.productType === "COURSE" && row.courseId);
+  const courseOffer = courseItem?.courseId
+    ? await getPrisma().course.findUnique({
+        where: { id: courseItem.courseId },
+        select: { bundlePriceCents: true, promotionalPriceCents: true },
+      })
+    : null;
+  const promotionActive =
+    courseItem != null &&
+    courseOffer?.promotionalPriceCents != null &&
+    courseItem.listPriceCents === courseOffer.promotionalPriceCents &&
+    courseOffer.bundlePriceCents != null &&
+    courseItem.listPriceCents < courseOffer.bundlePriceCents
+      ? true
+      : courseItem != null &&
+          courseOffer?.bundlePriceCents != null &&
+          courseItem.listPriceCents === courseOffer.bundlePriceCents
+        ? false
+        : undefined;
 
   return (
     <Container className="max-w-2xl">
@@ -81,6 +101,7 @@ export default async function PurchaseDetailPage({ params }: { params: Promise<{
         itemType={item?.productType ?? "LESSON"}
         itemSlug={null}
         paid={order.status === "PAID"}
+        promotionActive={promotionActive}
       />
       <p className="text-xs font-medium uppercase tracking-[0.16em] text-cta">Pedido</p>
       <h1 className="mt-3 text-3xl font-semibold tracking-tight">{ORDER_STATUS[order.status] ?? "Pedido"}</h1>

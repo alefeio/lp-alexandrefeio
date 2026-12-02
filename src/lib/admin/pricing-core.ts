@@ -1,3 +1,4 @@
+import { courseOfferPresentation } from "@/lib/commerce/course-price";
 import { formatCentsToBrl, parseBrlToCents, percentOff, savingsCents } from "@/lib/commerce/money";
 
 export type PricingTarget = "lesson" | "module" | "course";
@@ -35,6 +36,12 @@ export type PricingCourseDesk = {
   status: "DRAFT" | "PUBLISHED";
   commerceStatus: "NOT_FOR_SALE" | "AVAILABLE";
   bundlePriceCents: number | null;
+  promotionalPriceCents: number | null;
+  promotionEnabled: boolean;
+  effectivePriceCents: number | null;
+  promotionActive: boolean;
+  promotionPercentOff: number | null;
+  promotionSavingsCents: number;
   updatedAt: string;
   modules: PricingModuleRow[];
   paidLessonCount: number;
@@ -55,6 +62,10 @@ export type PricingCourseSummary = {
   status: "DRAFT" | "PUBLISHED";
   commerceStatus: "NOT_FOR_SALE" | "AVAILABLE";
   bundlePriceCents: number | null;
+  promotionalPriceCents: number | null;
+  promotionEnabled: boolean;
+  effectivePriceCents: number | null;
+  promotionActive: boolean;
   paidLessonCount: number;
   lessonCount: number;
   moduleCount: number;
@@ -73,6 +84,8 @@ export type PricingDrafts = {
   lessons: Record<string, number | null | undefined>;
   modules: Record<string, number | null | undefined>;
   course?: number | null;
+  promotionalPriceCents?: number | null;
+  promotionEnabled?: boolean;
 };
 
 export type AtomicPriceWrite = {
@@ -199,12 +212,27 @@ export function projectPricingDesk(desk: PricingCourseDesk, drafts: PricingDraft
   const paidLessonSumCents = paidLessons.reduce((sum, row) => sum + (row.priceCents ?? 0), 0);
   const moduleBundleSumCents = modules.reduce((sum, moduleRow) => sum + (moduleRow.bundlePriceCents ?? 0), 0);
   const bundle = drafts.course === undefined ? desk.bundlePriceCents : drafts.course;
+  const promotionalPriceCents =
+    drafts.promotionalPriceCents === undefined ? desk.promotionalPriceCents : drafts.promotionalPriceCents;
+  const promotionEnabled =
+    drafts.promotionEnabled === undefined ? desk.promotionEnabled : drafts.promotionEnabled;
+  const offer = courseOfferPresentation({
+    bundlePriceCents: bundle,
+    promotionalPriceCents,
+    promotionEnabled,
+  });
   const freeLessonCount = allLessons.filter((row) => row.accessType === "FREE").length;
 
   return {
     ...desk,
     modules,
     bundlePriceCents: bundle,
+    promotionalPriceCents,
+    promotionEnabled,
+    effectivePriceCents: offer.effectiveCents,
+    promotionActive: offer.promotionActive,
+    promotionPercentOff: offer.percentOff,
+    promotionSavingsCents: offer.savingsCents,
     paidLessonCount: paidLessons.length,
     lessonCount: allLessons.length,
     freeLessonCount,

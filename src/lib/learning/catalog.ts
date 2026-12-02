@@ -1,12 +1,21 @@
 import { canIndexLesson, canReadLessonBody, isPublicLesson } from "@/lib/learning/access";
 import { PUBLIC_PREVIEW_TYPES } from "@/lib/learning/public-preview";
 import { parseBlockData, toPublicBlockData, type LessonBlockData } from "@/lib/learning/blocks";
+import { effectiveCoursePriceCents } from "@/lib/commerce/course-price";
 import { getPrisma } from "@/lib/db/prisma";
 import { lessonsAvailableToStudy } from "@/lib/learning/available-study";
 import type { SitemapCourse, SitemapLesson } from "@/lib/seo/public-sitemap";
 import { savedCheckpointFeedback, type CheckpointFeedback } from "@/lib/learning/progress";
 import { studentAreaState, type StudyCard } from "@/lib/learning/student-home";
 import { loadSnapshot, type LessonSnapshot } from "@/lib/learning/state";
+
+function effectiveCoursePriceFromRow(course: {
+  bundlePriceCents: number | null;
+  promotionalPriceCents?: number | null;
+  promotionEnabled?: boolean | null;
+}): number | null {
+  return effectiveCoursePriceCents(course);
+}
 
 export type PublicBlock = {
   blockKey: string;
@@ -115,7 +124,7 @@ export async function getPublicLesson(slug: string): Promise<{
     updatedAt: row.updatedAt,
     modulePriceCents: row.module.bundlePriceCents,
     moduleCommerceStatus: row.module.commerceStatus,
-    coursePriceCents: row.module.course.bundlePriceCents,
+    coursePriceCents: effectiveCoursePriceFromRow(row.module.course),
     courseCommerceStatus: row.module.course.commerceStatus,
   };
 

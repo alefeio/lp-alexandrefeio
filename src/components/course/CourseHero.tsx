@@ -6,7 +6,10 @@ import { Container } from "@/components/ui/Container";
 import { buttonClass, navigationLinkClass } from "@/lib/button-styles";
 import { TRAFFIC_COURSE_SLUG } from "@/lib/learning/course-experience";
 import { SITES_COURSE_SLUG } from "@/lib/learning/sites-course";
+import { CourseOfferPrice } from "@/components/commerce/CourseOfferPrice";
+import type { CourseOfferPresentation } from "@/lib/commerce/course-price";
 import { formatPriceCents } from "@/lib/learning/money";
+import type { ReactNode } from "react";
 
 const SITES_HERO_STEPS = ["Oferta", "Estrutura", "Copy", "Página publicada"] as const;
 
@@ -24,6 +27,7 @@ export function CourseHero({
   primaryHref,
   ownsAllPaid,
   priceLabel,
+  priceOffer = null,
 }: {
   slug: string;
   eyebrow: string;
@@ -38,6 +42,7 @@ export function CourseHero({
   primaryHref: string;
   ownsAllPaid: boolean;
   priceLabel: string | null;
+  priceOffer?: CourseOfferPresentation | null;
 }) {
   const isTraffic = slug === TRAFFIC_COURSE_SLUG;
 
@@ -73,7 +78,11 @@ export function CourseHero({
           <p className="mt-3 max-w-lg text-sm leading-relaxed text-on-ink-muted max-[380px]:mt-1.5 max-[380px]:text-[0.8125rem] max-[380px]:leading-snug sm:mt-4 sm:text-base">
             {support}
           </p>
-          {priceLabel ? (
+          {priceOffer?.effectiveCents != null ? (
+            <p className="mt-4 text-base font-medium text-on-ink">
+              Formação completa · <CourseOfferPrice offer={priceOffer} className="text-accent" showSavings />
+            </p>
+          ) : priceLabel ? (
             <p className="mt-4 text-base font-medium text-on-ink">
               Formação completa · <span className="text-accent">{priceLabel}</span>
             </p>
@@ -155,4 +164,9 @@ export function CourseHero({
 export function formatHeroPrice(cents: number | null, open: boolean): string | null {
   if (!open || cents == null) return null;
   return formatPriceCents(cents);
+}
+
+export function heroPriceNode(offer: CourseOfferPresentation | null, open: boolean): ReactNode {
+  if (!open || !offer?.effectiveCents) return null;
+  return <CourseOfferPrice offer={offer} className="text-accent" showSavings />;
 }

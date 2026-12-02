@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { CourseOfferEditor } from "@/components/admin/pricing/CourseOfferEditor";
 import { updateProductPriceAction } from "@/lib/admin/pricing-actions";
 import {
   projectPricingDesk,
@@ -224,6 +225,8 @@ export function PricingDesk({ desk }: { desk: PricingCourseDesk }) {
   const hasUnsavedDraft = useMemo(() => {
     return (
       drafts.course !== undefined ||
+      drafts.promotionalPriceCents !== undefined ||
+      drafts.promotionEnabled !== undefined ||
       Object.keys(drafts.modules).length > 0 ||
       Object.keys(drafts.lessons).length > 0
     );
@@ -247,12 +250,24 @@ export function PricingDesk({ desk }: { desk: PricingCourseDesk }) {
     });
   }
 
-  function setCourseDraft(cents: number | null | undefined) {
+  function setCourseOfferDraft(draft: {
+    course?: number | null;
+    promotionalPriceCents?: number | null;
+    promotionEnabled?: boolean;
+  }) {
     setDrafts((prev) => {
-      if (cents === undefined) {
+      const next: PricingDrafts = { lessons: prev.lessons, modules: prev.modules };
+      if (draft.course !== undefined) next.course = draft.course;
+      if (draft.promotionalPriceCents !== undefined) next.promotionalPriceCents = draft.promotionalPriceCents;
+      if (draft.promotionEnabled !== undefined) next.promotionEnabled = draft.promotionEnabled;
+      if (
+        draft.course === undefined &&
+        draft.promotionalPriceCents === undefined &&
+        draft.promotionEnabled === undefined
+      ) {
         return { lessons: prev.lessons, modules: prev.modules };
       }
-      return { ...prev, course: cents };
+      return next;
     });
   }
 
@@ -274,8 +289,8 @@ export function PricingDesk({ desk }: { desk: PricingCourseDesk }) {
             </p>
           </div>
           <p className="text-sm">
-            Publicado: {formatCentsToBrl(desk.bundlePriceCents)}
-            {drafts.course !== undefined ? ` · proposto: ${formatCentsToBrl(projected.bundlePriceCents)}` : ""}
+            Efetivo: {formatCentsToBrl(projected.effectivePriceCents)}
+            {projected.promotionActive ? " · promoção ativa" : ""}
           </p>
         </div>
         <dl className="grid gap-2 text-sm sm:grid-cols-2">
@@ -309,14 +324,16 @@ export function PricingDesk({ desk }: { desk: PricingCourseDesk }) {
             ))}
           </ul>
         ) : null}
-        <PriceEditor
-          target="course"
-          id={desk.id}
+        <CourseOfferEditor
+          key={desk.updatedAt}
+          courseId={desk.id}
           title={desk.title}
-          publishedCents={desk.bundlePriceCents}
           commerceStatus={desk.commerceStatus}
           updatedAt={desk.updatedAt}
-          onDraftCents={setCourseDraft}
+          bundlePriceCents={desk.bundlePriceCents}
+          promotionalPriceCents={desk.promotionalPriceCents}
+          promotionEnabled={desk.promotionEnabled}
+          onDraft={setCourseOfferDraft}
         />
       </section>
 

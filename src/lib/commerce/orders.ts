@@ -130,11 +130,23 @@ export async function createOrderForUser(userId: string, lines: CartLine[], chec
     if (!isUniqueConstraintError(error)) throw error;
     const raced = await prisma.order.findUnique({ where: { checkoutKey } });
     if (!raced || raced.userId !== userId) return { ok: false as const, message: "Não foi possível abrir este pedido." };
-    return { ok: true as const, orderId: raced.id, status: raced.status, totalCents: raced.totalCents };
+    return {
+      ok: true as const,
+      orderId: raced.id,
+      status: raced.status,
+      totalCents: raced.totalCents,
+      ...(quote.coursePromotionActive != null ? { coursePromotionActive: quote.coursePromotionActive } : {}),
+    };
   }
 
   if (order.status === "PAID") await sendPurchaseConfirmationIfNeeded(order.id);
-  return { ok: true as const, orderId: order.id, status: order.status, totalCents: order.totalCents };
+  return {
+    ok: true as const,
+    orderId: order.id,
+    status: order.status,
+    totalCents: order.totalCents,
+    ...(quote.coursePromotionActive != null ? { coursePromotionActive: quote.coursePromotionActive } : {}),
+  };
 }
 
 async function grantItem(tx: Prisma.TransactionClient, userId: string, orderItemId: string, lessonIds: string[]) {

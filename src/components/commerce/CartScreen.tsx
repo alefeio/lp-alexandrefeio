@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import Link from "next/link";
+import { CourseOfferPrice } from "@/components/commerce/CourseOfferPrice";
 import { quoteCartAction } from "@/lib/commerce/actions";
 import { useStoredCart, writeStoredCart } from "@/lib/commerce/cart";
 import { buttonClass } from "@/lib/button-styles";
@@ -139,7 +140,31 @@ export function CartScreen() {
                     Remover
                   </button>
                 </div>
-                <p className="mt-4 text-sm text-muted">Valor: {formatPriceCents(item.listPriceCents)}</p>
+                <div className="mt-4 text-sm text-muted">
+                  <span className="mr-2">Valor:</span>
+                  {quote?.ok &&
+                  item.productType === "COURSE" &&
+                  quote.coursePromotionActive &&
+                  quote.courseNormalCents != null ? (
+                    <CourseOfferPrice
+                      size="sm"
+                      offer={{
+                        normalCents: quote.courseNormalCents,
+                        promotionalCents: item.listPriceCents,
+                        effectiveCents: item.listPriceCents,
+                        promotionEnabled: true,
+                        promotionActive: true,
+                        percentOff:
+                          quote.courseNormalCents > 0
+                            ? ((quote.courseNormalCents - item.listPriceCents) / quote.courseNormalCents) * 100
+                            : null,
+                        savingsCents: Math.max(0, quote.courseNormalCents - item.listPriceCents),
+                      }}
+                    />
+                  ) : (
+                    formatPriceCents(item.listPriceCents)
+                  )}
+                </div>
               </li>
             ))}
           </ul>
@@ -204,7 +229,28 @@ export function CartScreen() {
             <>
               <div className="flex items-center justify-between gap-3 text-sm">
                 <span className="text-muted">{quote.itemType === "COURSE" ? "Valor do curso" : "Valor"}</span>
-                <span className="text-foreground">{formatPriceCents(quote.subtotalCents)}</span>
+                {quote.itemType === "COURSE" &&
+                quote.coursePromotionActive &&
+                quote.courseNormalCents != null ? (
+                  <CourseOfferPrice
+                    size="sm"
+                    showSavings={false}
+                    offer={{
+                      normalCents: quote.courseNormalCents,
+                      promotionalCents: quote.subtotalCents,
+                      effectiveCents: quote.subtotalCents,
+                      promotionEnabled: true,
+                      promotionActive: true,
+                      percentOff:
+                        quote.courseNormalCents > 0
+                          ? ((quote.courseNormalCents - quote.subtotalCents) / quote.courseNormalCents) * 100
+                          : null,
+                      savingsCents: Math.max(0, quote.courseNormalCents - quote.subtotalCents),
+                    }}
+                  />
+                ) : (
+                  <span className="text-foreground">{formatPriceCents(quote.subtotalCents)}</span>
+                )}
               </div>
               {showCredit ? (
                 <div className="flex items-center justify-between gap-3 text-sm">

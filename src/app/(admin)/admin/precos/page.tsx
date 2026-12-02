@@ -27,8 +27,12 @@ export default async function AdminPricingIndexPage() {
             <p className="mt-2 text-sm text-muted">
               {course.status === "PUBLISHED" ? "Publicado" : "Rascunho"} ·{" "}
               {course.commerceStatus === "AVAILABLE" ? "À venda" : "Fora de venda"} · {course.moduleCount}{" "}
-              módulos · {course.paidLessonCount} aulas pagas · {course.lessonCount} aulas · Pacote{" "}
-              {formatCentsToBrl(course.bundlePriceCents)}
+              módulos · {course.paidLessonCount} aulas pagas · {course.lessonCount} aulas · Efetivo{" "}
+              {formatCentsToBrl(course.effectivePriceCents)}
+              {course.promotionActive ? " · promoção ativa" : ""}
+              {course.bundlePriceCents !== course.effectivePriceCents
+                ? ` · normal ${formatCentsToBrl(course.bundlePriceCents)}`
+                : ""}
             </p>
           </li>
         ))}

@@ -3,6 +3,7 @@ import { TrafegoPagoLanding } from "@/components/trafego-pago/TrafegoPagoLanding
 import { siteConfig } from "@/data/site-config";
 import { getPrisma } from "@/lib/db/prisma";
 import { isProductForSale } from "@/lib/commerce/config";
+import { courseOfferPresentation } from "@/lib/commerce/course-price";
 import { TRAFFIC_COURSE_SLUG } from "@/lib/learning/course-experience";
 import { formatPriceCents } from "@/lib/learning/money";
 import { leadObjectives } from "@/data/lead-objectives";
@@ -41,11 +42,23 @@ export default async function TrafegoPagoPage({
   const prisma = getPrisma();
   const course = await prisma.course.findUnique({
     where: { slug: TRAFFIC_COURSE_SLUG },
-    select: { bundlePriceCents: true, commerceStatus: true, status: true },
+    select: {
+      bundlePriceCents: true,
+      promotionalPriceCents: true,
+      promotionEnabled: true,
+      commerceStatus: true,
+      status: true,
+    },
   });
+  const offer = course ? courseOfferPresentation(course) : null;
   const coursePriceLabel =
-    course && course.status === "PUBLISHED" && isProductForSale(course.commerceStatus, course.bundlePriceCents)
-      ? formatPriceCents(course.bundlePriceCents as number)
+    course &&
+    course.status === "PUBLISHED" &&
+    offer?.effectiveCents != null &&
+    isProductForSale(course.commerceStatus, offer.effectiveCents)
+      ? offer.promotionActive && offer.normalCents != null
+        ? `${formatPriceCents(offer.normalCents)} → ${formatPriceCents(offer.effectiveCents)}`
+        : formatPriceCents(offer.effectiveCents)
       : null;
 
   const personId = `${siteConfig.url}/#person`;

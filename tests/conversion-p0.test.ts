@@ -22,6 +22,8 @@ function pageCourse(seed: typeof firstCourseSeed | typeof sitesCourseSeed): Sale
     subtitle: seed.subtitle,
     description: seed.description,
     bundlePriceCents: seed.bundlePriceCents,
+    promotionalPriceCents: null,
+    promotionEnabled: false,
     commerceStatus: "NOT_FOR_SALE",
     modules: seed.modules.map((moduleRow) => ({
       id: moduleRow.slug,

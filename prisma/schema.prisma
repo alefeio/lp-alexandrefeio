@@ -124,18 +124,23 @@ model Course {
   subtitle           String?
   description        String
   status             ContentStatus @default(DRAFT)
-  sortOrder          Int           @default(0)
-  bundlePriceCents   Int?
-  commerceStatus     CommerceStatus @default(NOT_FOR_SALE)
-  coverImageUrl      String?
-  coverImagePublicId String?
-  publishedAt        DateTime?
-  updatedById        String?
-  createdAt          DateTime      @default(now())
-  updatedAt          DateTime      @updatedAt
-  modules             Module[]
-  orderItems          OrderItem[]
-  landingPageProjects LandingPageProject[]
+  sortOrder              Int            @default(0)
+  /// Preço normal (lista) do curso completo, em centavos.
+  bundlePriceCents       Int?
+  /// Preço promocional opcional; só entra em vigor com promotionEnabled.
+  promotionalPriceCents  Int?
+  /// Ativa a promoção quando o preço promocional é válido e menor que o normal.
+  promotionEnabled       Boolean        @default(false)
+  commerceStatus         CommerceStatus @default(NOT_FOR_SALE)
+  coverImageUrl          String?
+  coverImagePublicId     String?
+  publishedAt            DateTime?
+  updatedById            String?
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
+  modules                Module[]
+  orderItems             OrderItem[]
+  landingPageProjects    LandingPageProject[]
 
   @@map("course")
 }

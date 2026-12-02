@@ -36,6 +36,12 @@ function sampleDesk(): PricingCourseDesk {
     status: "PUBLISHED",
     commerceStatus: "NOT_FOR_SALE",
     bundlePriceCents: 8000,
+    promotionalPriceCents: null,
+    promotionEnabled: false,
+    effectivePriceCents: 8000,
+    promotionActive: false,
+    promotionPercentOff: null,
+    promotionSavingsCents: 0,
     updatedAt: "2026-01-01T00:00:00.000Z",
     modules: [
       {

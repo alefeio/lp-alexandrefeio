@@ -72,6 +72,8 @@ export default async function CoursePage({ params }: PageProps) {
         subtitle: course.subtitle,
         description: course.description,
         bundlePriceCents: course.bundlePriceCents,
+        promotionalPriceCents: course.promotionalPriceCents,
+        promotionEnabled: course.promotionEnabled,
         commerceStatus: course.commerceStatus,
         modules: course.modules.map((moduleRow) => ({
           id: moduleRow.id,
