@@ -13,7 +13,14 @@ import { PriceChangeNotice } from "@/components/commerce/PurchaseJourneyActions"
 const PaymentBrick = dynamic(() => import("@/components/commerce/PaymentBrick").then((mod) => mod.PaymentBrick), { ssr: false });
 
 type CheckoutState =
-  | { orderId: string; totalCents: number; status: string; itemType: "LESSON" | "MODULE" | "COURSE" }
+  | {
+      orderId: string;
+      totalCents: number;
+      status: string;
+      itemType: "LESSON" | "MODULE" | "COURSE";
+      coursePromotionActive?: boolean;
+      quotedTotalCents?: number;
+    }
   | { message: string };
 
 export function CheckoutScreen({
@@ -78,7 +85,23 @@ export function CheckoutScreen({
         return;
       }
       const itemType = lines.length === 1 ? lines[0]?.type ?? "LESSON" : "LESSON";
-      setState({ orderId: result.orderId, totalCents: result.totalCents, status: result.status, itemType });
+      const coursePromotionActive =
+        "coursePromotionActive" in result ? result.coursePromotionActive : undefined;
+      const signature = lines.map((line) => `${line.type}:${line.id}`).join("|");
+      const quotedRaw = window.sessionStorage.getItem("af_cart_quoted_total");
+      const quotedSig = window.sessionStorage.getItem("af_cart_quoted_sig");
+      const quotedTotalCents =
+        quotedSig === signature && quotedRaw != null && Number.isFinite(Number(quotedRaw))
+          ? Number(quotedRaw)
+          : undefined;
+      setState({
+        orderId: result.orderId,
+        totalCents: result.totalCents,
+        status: result.status,
+        itemType,
+        ...(coursePromotionActive != null ? { coursePromotionActive } : {}),
+        ...(quotedTotalCents != null ? { quotedTotalCents } : {}),
+      });
       if (result.status === "PAID") {
         writeStoredCart([]);
         router.push(`/app/compras/${result.orderId}`);
@@ -86,7 +109,15 @@ export function CheckoutScreen({
       }
       const key = checkoutDedupeKey(result.orderId);
       if (!window.sessionStorage.getItem(key)) {
-        trackEvent("checkout_started", commerceAnalyticsPayload({ totalCents: result.totalCents, orderId: result.orderId, itemType }));
+        trackEvent(
+          "checkout_started",
+          commerceAnalyticsPayload({
+            totalCents: result.totalCents,
+            orderId: result.orderId,
+            itemType,
+            promotionActive: coursePromotionActive,
+          }),
+        );
         window.sessionStorage.setItem(key, "1");
       }
     });
@@ -107,8 +138,20 @@ export function CheckoutScreen({
         <p className="mb-3 text-sm text-muted">Continuando o pagamento do pedido já aberto. O valor cobrado é o deste pedido.</p>
       ) : null}
       {priceChange ? <PriceChangeNotice previousCents={priceChange.previousCents} currentCents={priceChange.currentCents} /> : null}
+      {"quotedTotalCents" in state &&
+      state.quotedTotalCents != null &&
+      state.quotedTotalCents !== state.totalCents ? (
+        <PriceChangeNotice
+          previousCents={state.quotedTotalCents}
+          currentCents={state.totalCents}
+          context="cart_quote"
+        />
+      ) : null}
       <p className="text-base">
         Próximo passo: pagar <strong>{formatPriceCents(state.totalCents)}</strong>
+        {state.coursePromotionActive ? (
+          <span className="mt-1 block text-sm font-normal text-muted">Preço promocional vigente — o valor cobrado é este.</span>
+        ) : null}
       </p>
       <p className="mt-2 text-sm text-muted">
         Escolha Pix ou cartão abaixo. O valor cobrado é o deste pedido. A confirmação do Pix e a liberação do acesso acontecem

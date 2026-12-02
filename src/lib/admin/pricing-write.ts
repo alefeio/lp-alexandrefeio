@@ -155,35 +155,13 @@ export async function updateProductPriceWithDb(
     return { ok: true, message: `Preço do módulo atualizado para ${formatCentsToBrl(parsed.cents)}.` };
   }
 
-  const current = await db.course.findUnique({ where: { id: input.id } });
-  if (!current) return { ok: false, message: "Curso não encontrado." };
-  if (!timestampsMatch(current.updatedAt, expected.date)) {
-    return { ok: false, message: CONFLICT_MESSAGE };
-  }
-  const gate = evaluatePriceChange({
-    target: "course",
-    commerceStatus: current.commerceStatus,
-    currentPriceCents: current.bundlePriceCents,
-    nextPriceCents: parsed.cents,
-    confirmAvailable: input.confirmAvailable,
-  });
-  if (!gate.ok) return gate;
-  if (current.bundlePriceCents === parsed.cents) {
-    return { ok: true, message: UNCHANGED_PRICE_MESSAGE };
+  // COM-PROMO-1.1: preço normal/promo do curso só via updateCourseOffer (auditoria + validação).
+  if (input.target === "course") {
+    return {
+      ok: false,
+      message: "Use a operação de oferta do curso (preço normal, promocional e ativação).",
+    };
   }
 
-  const write: AtomicPriceWrite = {
-    target: "course",
-    id: current.id,
-    expectedUpdatedAt: expected.date,
-    commerceStatus: current.commerceStatus,
-    nextPriceCents: parsed.cents,
-    updatedById: actor.userId,
-  };
-  const result = await db.course.updateMany({
-    where: atomicPriceWhere(write),
-    data: { bundlePriceCents: parsed.cents, updatedById: actor.userId },
-  });
-  if (result.count !== 1) return { ok: false, message: CONFLICT_MESSAGE };
-  return { ok: true, message: `Preço do curso atualizado para ${formatCentsToBrl(parsed.cents)}.` };
+  return { ok: false, message: "Alvo de preço inválido." };
 }

@@ -28,6 +28,8 @@ export type SalesCourse = {
   subtitle: string | null;
   description: string;
   bundlePriceCents: number | null;
+  promotionalPriceCents: number | null;
+  promotionEnabled: boolean;
   commerceStatus: "NOT_FOR_SALE" | "AVAILABLE";
   modules: SalesModule[];
 };

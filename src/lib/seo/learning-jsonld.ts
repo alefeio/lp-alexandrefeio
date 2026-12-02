@@ -59,7 +59,11 @@ export function courseJsonLd(input: {
   path: string;
   /** Quando true, indica conteúdo gratuito disponível sem Offer pago. */
   hasFreeContent?: boolean;
+  /** Oferta paga com preço efetivo (centavos). listPriceCents = normal quando há promoção. */
+  offer?: { priceCents: number; listPriceCents?: number | null } | null;
 }) {
+  const price = input.offer?.priceCents;
+  const list = input.offer?.listPriceCents;
   return {
     "@context": "https://schema.org",
     "@type": "Course",
@@ -69,6 +73,20 @@ export function courseJsonLd(input: {
     inLanguage: "pt-BR",
     provider: personAuthor(),
     ...(input.hasFreeContent ? { isAccessibleForFree: true } : {}),
+    ...(price != null
+      ? {
+          offers: {
+            "@type": "Offer",
+            priceCurrency: "BRL",
+            price: (price / 100).toFixed(2),
+            availability: "https://schema.org/InStock",
+            url: `${siteConfig.url}${input.path}`,
+            ...(list != null && list > price
+              ? { priceSpecification: { "@type": "UnitPriceSpecification", price: (list / 100).toFixed(2), priceCurrency: "BRL" } }
+              : {}),
+          },
+        }
+      : {}),
   };
 }
 

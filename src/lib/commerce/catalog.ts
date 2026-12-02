@@ -54,6 +54,8 @@ export async function loadSaleCatalog(): Promise<{ lessons: SaleLesson[]; module
       status: course.status,
       commerceStatus: course.commerceStatus,
       bundlePriceCents: course.bundlePriceCents,
+      promotionalPriceCents: course.promotionalPriceCents,
+      promotionEnabled: course.promotionEnabled,
       paidLessonIds: coursePaid,
       lessonCount: courseLessonCount,
     });

@@ -11,6 +11,7 @@ import type { SalesCourse } from "@/components/course/sales-types";
 import { Container } from "@/components/ui/Container";
 import { buttonClass, navigationLinkClass } from "@/lib/button-styles";
 import { isCommerceEnabled, isProductForSale } from "@/lib/commerce/config";
+import { courseOfferPresentation } from "@/lib/commerce/course-price";
 import { individualAcquisitionAllowed } from "@/lib/commerce/offer-policy";
 import { courseExperience, TRAFFIC_COURSE_SLUG, type LessonExperience } from "@/lib/learning/course-experience";
 import { courseSalesCopy } from "@/lib/learning/course-sales-copy";
@@ -26,7 +27,8 @@ export function CourseSales({ course, ownedLessonIds = [] }: { course: SalesCour
   const copy = courseSalesCopy(course.slug, course.title);
   const experience = courseExperience(course.slug);
   const commerce = isCommerceEnabled();
-  const courseOpen = isProductForSale(course.commerceStatus, course.bundlePriceCents);
+  const offer = courseOfferPresentation(course);
+  const courseOpen = isProductForSale(course.commerceStatus, offer.effectiveCents);
   const allLessons = course.modules.flatMap((moduleRow) => moduleRow.lessons);
   const paidLessons = allLessons.filter((lesson) => lesson.accessType === "PAID");
   const freeLessons = allLessons.filter((lesson) => lesson.accessType === "FREE");
@@ -37,8 +39,8 @@ export function CourseSales({ course, ownedLessonIds = [] }: { course: SalesCour
     ? paidLessons.reduce((sum, lesson) => sum + (lesson.priceCents ?? 0), 0)
     : 0;
   const savingsCents =
-    allowIndividual && course.bundlePriceCents != null && individualTotalCents > course.bundlePriceCents
-      ? individualTotalCents - course.bundlePriceCents
+    allowIndividual && offer.effectiveCents != null && individualTotalCents > offer.effectiveCents
+      ? individualTotalCents - offer.effectiveCents
       : 0;
   const salesOpen = allowIndividual
     ? course.modules.some(
@@ -66,6 +68,13 @@ export function CourseSales({ course, ownedLessonIds = [] }: { course: SalesCour
           description: course.description,
           path: `/cursos/${course.slug}`,
           hasFreeContent: freeReady.length > 0,
+          offer:
+            courseOpen && offer.effectiveCents != null
+              ? {
+                  priceCents: offer.effectiveCents,
+                  listPriceCents: offer.promotionActive ? offer.normalCents : null,
+                }
+              : null,
         })}
       />
       <JsonLd
@@ -87,7 +96,8 @@ export function CourseSales({ course, ownedLessonIds = [] }: { course: SalesCour
         riskNote={copy.heroRiskNote}
         primaryHref={firstFree ? `/aulas/${firstFree.slug}` : "#aulas-gratuitas"}
         ownsAllPaid={ownsAllPaid}
-        priceLabel={formatHeroPrice(course.bundlePriceCents, courseOpen && !hidePrices)}
+        priceLabel={formatHeroPrice(offer.effectiveCents, courseOpen && !hidePrices)}
+        priceOffer={courseOpen && !hidePrices ? offer : null}
       />
       {experience ? <CourseResults courseSlug={course.slug} featured={experience.featuredArtifacts} note={artifactNote} /> : null}
       <CourseFreeLessons
@@ -117,7 +127,7 @@ export function CourseSales({ course, ownedLessonIds = [] }: { course: SalesCour
         freeCount={freeReady.length}
         outcome={experience?.shortOutcome ?? course.description}
         benefits={copy.offerBenefits}
-        bundlePriceCents={course.bundlePriceCents}
+        offer={offer}
         individualTotalCents={individualTotalCents}
         savingsCents={savingsCents}
         courseOpen={courseOpen}

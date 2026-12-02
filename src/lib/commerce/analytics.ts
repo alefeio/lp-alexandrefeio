@@ -6,6 +6,8 @@ export type CommerceAnalyticsPayload = {
   transaction_id: string;
   item_type: "lesson" | "module" | "course";
   item_slug?: string;
+  /** Distingue aquisição no preço promocional efetivo vs preço normal. */
+  promotion_active?: boolean;
 };
 
 export function reaisFromCents(cents: number): number {
@@ -17,6 +19,7 @@ export function commerceAnalyticsPayload(input: {
   orderId: string;
   itemType: "LESSON" | "MODULE" | "COURSE";
   itemSlug?: string | null;
+  promotionActive?: boolean;
 }): CommerceAnalyticsPayload {
   const itemType = input.itemType.toLowerCase();
   const payload: CommerceAnalyticsPayload = {
@@ -26,6 +29,7 @@ export function commerceAnalyticsPayload(input: {
     item_type: ITEM_TYPES.has(itemType) ? (itemType as CommerceAnalyticsPayload["item_type"]) : "lesson",
   };
   if (input.itemSlug && /^[a-z0-9-]{1,80}$/.test(input.itemSlug)) payload.item_slug = input.itemSlug;
+  if (input.promotionActive != null) payload.promotion_active = input.promotionActive;
   return payload;
 }
 

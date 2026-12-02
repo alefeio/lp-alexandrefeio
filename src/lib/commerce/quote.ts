@@ -1,4 +1,5 @@
 import { normalizeCartSelection } from "@/lib/commerce/cart-normalize";
+import { courseOfferPresentation, effectiveCoursePriceCents } from "@/lib/commerce/course-price";
 import { individualAcquisitionAllowed, isCourseOnlyEducationalOffer } from "@/lib/commerce/offer-policy";
 
 export type CommerceStatusName = "NOT_FOR_SALE" | "AVAILABLE";
@@ -36,7 +37,10 @@ export type SaleCourse = {
   title: string;
   status: "DRAFT" | "PUBLISHED";
   commerceStatus: CommerceStatusName;
+  /** Preço normal (lista). */
   bundlePriceCents: number | null;
+  promotionalPriceCents?: number | null;
+  promotionEnabled?: boolean;
   /** Aulas PAID do curso — escopo de entitlement e crédito. */
   paidLessonIds: string[];
   /** Quantidade comercial exibida: composição real do curso (FREE + PAID). */
@@ -76,6 +80,10 @@ export type Quote =
       totalCents: number;
       itemType: ProductTypeName;
       lines: CartLine[];
+      /** True quando a cotação COURSE usou preço promocional efetivo. */
+      coursePromotionActive?: boolean;
+      /** Preço de lista (normal) do COURSE quando a promoção está ativa — só apresentação. */
+      courseNormalCents?: number;
     };
 
 const MAX_INSTALLMENTS = 3;
@@ -215,7 +223,14 @@ export function quoteCart(input: {
 
   if (courseLines[0]) {
     const course = input.courses.find((item) => item.id === courseLines[0]?.id);
-    if (!course || !forSale(course.status, course.commerceStatus, course.bundlePriceCents)) {
+    const effectiveCents = course
+      ? effectiveCoursePriceCents({
+          bundlePriceCents: course.bundlePriceCents,
+          promotionalPriceCents: course.promotionalPriceCents,
+          promotionEnabled: course.promotionEnabled,
+        })
+      : null;
+    if (!course || !forSale(course.status, course.commerceStatus, effectiveCents)) {
       return { ok: false, message: "Este curso não está à venda.", code: "not_for_sale" };
     }
     if (
@@ -233,7 +248,7 @@ export function quoteCart(input: {
         slug: course.slug,
         lessonIds: course.paidLessonIds,
         displayLessonCount: course.lessonCount,
-        listPriceCents: course.bundlePriceCents,
+        listPriceCents: effectiveCents,
         ownedLessonIds: owned,
         sources: input.sources,
       }),
@@ -252,7 +267,33 @@ export function quoteCart(input: {
   const kind = totalCents === 0 ? "zero_upgrade" : "payment";
   const itemType =
     courseLines.length > 0 ? "COURSE" : moduleLines.length > 0 ? "MODULE" : "LESSON";
-  return { ok: true, kind, items, subtotalCents, creditCents, totalCents, itemType, lines };
+  const courseForPromo =
+    courseLines[0] != null ? input.courses.find((item) => item.id === courseLines[0]?.id) : undefined;
+  const courseOffer = courseForPromo
+    ? courseOfferPresentation({
+        bundlePriceCents: courseForPromo.bundlePriceCents,
+        promotionalPriceCents: courseForPromo.promotionalPriceCents,
+        promotionEnabled: courseForPromo.promotionEnabled,
+      })
+    : undefined;
+  return {
+    ok: true,
+    kind,
+    items,
+    subtotalCents,
+    creditCents,
+    totalCents,
+    itemType,
+    lines,
+    ...(courseOffer
+      ? {
+          coursePromotionActive: courseOffer.promotionActive,
+          ...(courseOffer.promotionActive && courseOffer.normalCents != null
+            ? { courseNormalCents: courseOffer.normalCents }
+            : {}),
+        }
+      : {}),
+  };
 }
 
 /**

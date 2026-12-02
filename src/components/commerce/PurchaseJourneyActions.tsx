@@ -107,11 +107,23 @@ export function PurchaseJourneyActions({
   );
 }
 
-export function PriceChangeNotice({ previousCents, currentCents }: { previousCents: number; currentCents: number }) {
+export function PriceChangeNotice({
+  previousCents,
+  currentCents,
+  context = "cancelled_order",
+}: {
+  previousCents: number;
+  currentCents: number;
+  context?: "cancelled_order" | "cart_quote";
+}) {
   if (previousCents === currentCents) return null;
+  const detail =
+    context === "cart_quote"
+      ? `Na cotação do carrinho era ${formatPriceCents(previousCents)}. O valor cobrado neste pedido é o atual.`
+      : `No pedido cancelado era ${formatPriceCents(previousCents)}.`;
   return (
     <p className="mt-3 rounded-lg border border-border bg-surface px-4 py-3 text-sm" role="status">
-      O preço atual é {formatPriceCents(currentCents)}. No pedido cancelado era {formatPriceCents(previousCents)}.
+      O preço atual é {formatPriceCents(currentCents)}. {detail}
     </p>
   );
 }

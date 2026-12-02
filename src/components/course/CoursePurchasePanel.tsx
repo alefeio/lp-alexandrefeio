@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { AcquisitionLink } from "@/components/analytics/AcquisitionLink";
+import { CourseOfferPrice, courseOfferCtaLabel } from "@/components/commerce/CourseOfferPrice";
 import { AddToCartButton } from "@/components/commerce/AddToCartButton";
 import { Container } from "@/components/ui/Container";
 import { buttonClass } from "@/lib/button-styles";
+import type { CourseOfferPresentation } from "@/lib/commerce/course-price";
 import { formatPriceCents } from "@/lib/learning/money";
 
 export function CoursePurchasePanel({
@@ -16,7 +18,7 @@ export function CoursePurchasePanel({
   freeCount,
   outcome,
   benefits,
-  bundlePriceCents,
+  offer,
   individualTotalCents,
   savingsCents,
   courseOpen,
@@ -37,7 +39,7 @@ export function CoursePurchasePanel({
   outcome: string;
   artifacts?: string[];
   benefits: string[];
-  bundlePriceCents: number | null;
+  offer: CourseOfferPresentation;
   individualTotalCents: number;
   savingsCents: number;
   courseOpen: boolean;
@@ -68,27 +70,30 @@ export function CoursePurchasePanel({
               </li>
             ))}
           </ul>
-          {!hidePrices && bundlePriceCents != null ? (
+          {!hidePrices && offer.effectiveCents != null ? (
             <div className="mt-6 space-y-2 border-t border-border pt-5">
               {individualTotalCents > 0 ? (
                 <p className="text-sm text-muted">
-                  Comprando as aulas individualmente: <span className="line-through">{formatPriceCents(individualTotalCents)}</span>
+                  Comprando as aulas individualmente:{" "}
+                  <span className="line-through">{formatPriceCents(individualTotalCents)}</span>
                 </p>
               ) : null}
               <p className="text-lg font-semibold">
-                Curso completo: {formatPriceCents(bundlePriceCents)}
+                Curso completo: <CourseOfferPrice offer={offer} size="lg" />
                 {courseOpen ? "" : " · Disponível em breve."}
               </p>
               {savingsCents > 0 ? (
                 <p className="text-sm text-muted">
-                  Economia: {formatPriceCents(savingsCents)}
+                  Economia vs aulas avulsas: {formatPriceCents(savingsCents)}
                   {individualTotalCents > 0 ? ` (cerca de ${Math.round((savingsCents / individualTotalCents) * 100)}%)` : ""}
                 </p>
               ) : null}
             </div>
           ) : null}
           {hidePrices ? (
-            <p className="mt-6 text-sm leading-relaxed text-muted">A formação completa ainda não está à venda. As aulas gratuitas continuam abertas.</p>
+            <p className="mt-6 text-sm leading-relaxed text-muted">
+              A formação completa ainda não está à venda. As aulas gratuitas continuam abertas.
+            </p>
           ) : null}
           <div className="mt-6">
             {ownsAllPaid ? (
@@ -99,11 +104,16 @@ export function CoursePurchasePanel({
               <AddToCartButton
                 id={courseId}
                 type="COURSE"
-                label={`Comprar curso completo — ${formatPriceCents(bundlePriceCents ?? 0)}`}
+                label={courseOfferCtaLabel("Comprar curso completo", offer)}
                 lessonIds={paidLessonIds}
               />
             ) : firstFreeHref ? (
-              <AcquisitionLink className={buttonClass("primary")} href={firstFreeHref} event="course_free_start" payload={{ course_slug: courseSlug, cta_name: "comecar_gratis_bloco" }}>
+              <AcquisitionLink
+                className={buttonClass("primary")}
+                href={firstFreeHref}
+                event="course_free_start"
+                payload={{ course_slug: courseSlug, cta_name: "comecar_gratis_bloco" }}
+              >
                 Começar gratuitamente
               </AcquisitionLink>
             ) : (
@@ -111,7 +121,9 @@ export function CoursePurchasePanel({
             )}
           </div>
           {hasPartialPurchase && !ownsAllPaid && courseOpen ? (
-            <p className="mt-4 text-sm leading-relaxed text-muted">Compras anteriores elegíveis viram crédito automaticamente no checkout.</p>
+            <p className="mt-4 text-sm leading-relaxed text-muted">
+              Compras anteriores elegíveis viram crédito automaticamente no checkout.
+            </p>
           ) : null}
         </div>
       </Container>

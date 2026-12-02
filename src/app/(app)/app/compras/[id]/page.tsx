@@ -72,6 +72,10 @@ export default async function PurchaseDetailPage({ params }: { params: Promise<{
       : null;
   const courseSlug = order.items.map((row) => courseSlugFromOrderItem(row)).find(Boolean) ?? null;
   const courseHref = courseSlug ? courseHrefForSlug(courseSlug) : null;
+  const courseItem = order.items.find((row) => row.productType === "COURSE");
+  /** Somente snapshot gravado na criação do pedido — não inferir do catálogo atual. */
+  const promotionActive =
+    courseItem?.promotionActive === true ? true : courseItem?.promotionActive === false ? false : undefined;
 
   return (
     <Container className="max-w-2xl">
@@ -81,6 +85,7 @@ export default async function PurchaseDetailPage({ params }: { params: Promise<{
         itemType={item?.productType ?? "LESSON"}
         itemSlug={null}
         paid={order.status === "PAID"}
+        promotionActive={promotionActive}
       />
       <p className="text-xs font-medium uppercase tracking-[0.16em] text-cta">Pedido</p>
       <h1 className="mt-3 text-3xl font-semibold tracking-tight">{ORDER_STATUS[order.status] ?? "Pedido"}</h1>

@@ -1,11 +1,20 @@
 import "server-only";
 
 import { projectPricingDesk, type PricingCourseDesk, type PricingCourseSummary } from "@/lib/admin/pricing-core";
+import {
+  contingencyWithdrawCourseSale,
+  listCoursePriceOfferAudit,
+  recoverCourseOfferToApprovedEffective,
+  updateCourseOffer,
+  type UpdateCourseOfferInput,
+} from "@/lib/admin/pricing-offer-write";
 import { updateProductPriceWithDb, type PricingActor, type UpdateProductPriceInput } from "@/lib/admin/pricing-write";
+import { courseOfferPresentation } from "@/lib/commerce/course-price";
 import { getPrisma } from "@/lib/db/prisma";
 
 export type { PricingActor } from "@/lib/admin/pricing-write";
 export { UNCHANGED_PRICE_MESSAGE } from "@/lib/admin/pricing-write";
+export { UNCHANGED_OFFER_MESSAGE } from "@/lib/admin/pricing-offer-write";
 
 export {
   atomicPriceWhere,
@@ -37,12 +46,17 @@ export async function listPricingCourses(): Promise<PricingCourseSummary[]> {
   });
   return rows.map((course) => {
     const lessons = course.modules.flatMap((moduleRow) => moduleRow.lessons);
+    const offer = courseOfferPresentation(course);
     return {
       id: course.id,
       title: course.title,
       status: course.status,
       commerceStatus: course.commerceStatus,
       bundlePriceCents: course.bundlePriceCents,
+      promotionalPriceCents: course.promotionalPriceCents,
+      promotionEnabled: course.promotionEnabled,
+      effectivePriceCents: offer.effectiveCents,
+      promotionActive: offer.promotionActive,
       paidLessonCount: lessons.filter((lesson) => lesson.accessType === "PAID").length,
       lessonCount: lessons.length,
       moduleCount: course.modules.length,
@@ -62,12 +76,19 @@ export async function loadPricingCourseDesk(courseId: string): Promise<PricingCo
   });
   if (!course) return null;
 
+  const offer = courseOfferPresentation(course);
   const base: PricingCourseDesk = {
     id: course.id,
     title: course.title,
     status: course.status,
     commerceStatus: course.commerceStatus,
     bundlePriceCents: course.bundlePriceCents,
+    promotionalPriceCents: course.promotionalPriceCents,
+    promotionEnabled: course.promotionEnabled,
+    effectivePriceCents: offer.effectiveCents,
+    promotionActive: offer.promotionActive,
+    promotionPercentOff: offer.percentOff,
+    promotionSavingsCents: offer.savingsCents,
     updatedAt: course.updatedAt.toISOString(),
     modules: course.modules.map((moduleRow) => ({
       id: moduleRow.id,
@@ -109,4 +130,26 @@ export async function loadPricingCourseDesk(courseId: string): Promise<PricingCo
 
 export async function updateProductPrice(actor: PricingActor, input: UpdateProductPriceInput) {
   return updateProductPriceWithDb(getPrisma(), actor, input);
+}
+
+export async function saveCourseOffer(actor: PricingActor, input: UpdateCourseOfferInput) {
+  return updateCourseOffer(actor, input);
+}
+
+export async function recoverApprovedEffectiveOffer(
+  actor: PricingActor,
+  input: { courseId: string; expectedUpdatedAt: string; confirmAvailable: boolean },
+) {
+  return recoverCourseOfferToApprovedEffective(actor, input);
+}
+
+export async function contingencyWithdrawSale(
+  actor: PricingActor,
+  input: { courseId: string; expectedUpdatedAt: string; reason: string },
+) {
+  return contingencyWithdrawCourseSale(actor, input);
+}
+
+export async function loadCoursePriceOfferHistory(courseId: string) {
+  return listCoursePriceOfferAudit(courseId);
 }
