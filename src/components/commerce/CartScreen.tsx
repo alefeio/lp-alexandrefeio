@@ -59,12 +59,18 @@ export function CartScreen() {
       setLoading(false);
       setTimedOut(false);
       setQuote(result);
-      if (result.ok && result.lines) {
-        const same =
-          result.lines.length === currentLines.length &&
-          result.lines.every((line, index) => line.type === currentLines[index]?.type && line.id === currentLines[index]?.id);
-        if (!same) {
-          startTransition(() => writeStoredCart(result.lines));
+      if (result.ok) {
+        window.sessionStorage.setItem("af_cart_quoted_total", String(result.totalCents));
+        window.sessionStorage.setItem("af_cart_quoted_sig", linesKey);
+        if (result.lines) {
+          const same =
+            result.lines.length === currentLines.length &&
+            result.lines.every(
+              (line, index) => line.type === currentLines[index]?.type && line.id === currentLines[index]?.id,
+            );
+          if (!same) {
+            startTransition(() => writeStoredCart(result.lines));
+          }
         }
       }
     });

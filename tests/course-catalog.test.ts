@@ -21,6 +21,8 @@ function publishedCourse(patch: {
     status: "PUBLISHED" as const,
     commerceStatus: "AVAILABLE" as const,
     bundlePriceCents: 24990,
+    promotionalPriceCents: null,
+    promotionEnabled: false,
     sortOrder: 0,
     publishedAt: new Date(),
     updatedAt: new Date(),
@@ -76,6 +78,20 @@ test("catálogo data-driven mostra 12 aulas e 5 módulos", () => {
   assert.equal(card.freeLessonCount, 3);
   assert.equal(card.microcopy, "Comece gratuitamente");
   assert.equal(card.progress, null);
+  assert.equal(card.offer?.effectiveCents, 24990);
+  assert.equal(card.offer?.promotionActive, false);
+});
+
+test("catálogo com promoção ativa destaca preço efetivo", () => {
+  const base = publishedCourse() as never as Record<string, unknown>;
+  const card = buildCourseCatalogCard({
+    ...base,
+    promotionalPriceCents: 2990,
+    promotionEnabled: true,
+  } as never);
+  assert.equal(card.offer?.promotionActive, true);
+  assert.equal(card.offer?.effectiveCents, 2990);
+  assert.equal(card.offer?.normalCents, 24990);
 });
 
 test("catálogo autenticado com progresso fica discreto", () => {

@@ -1,5 +1,6 @@
 import { getPrisma } from "@/lib/db/prisma";
 import { loadOwnedLessonIds } from "@/lib/commerce/catalog";
+import { courseOfferPresentation, type CourseOfferPresentation } from "@/lib/commerce/course-price";
 import { listPublishedCourses } from "@/lib/learning/catalog";
 
 export type CatalogFreeLesson = {
@@ -21,6 +22,8 @@ export type CourseCatalogCard = {
   ctaLabel: "Conhecer o curso" | "Continuar curso";
   microcopy: string | null;
   progress: { label: "Em andamento"; detail: string } | null;
+  /** Oferta pública do curso completo; null/ausente se fora de venda ou sem preço efetivo. */
+  offer?: CourseOfferPresentation | null;
 };
 
 type PublishedCourse = Awaited<ReturnType<typeof listPublishedCourses>>[number];
@@ -45,6 +48,16 @@ export function buildCourseCatalogCard(
   const completedAccessible = accessible.filter((lesson) => completed.has(lesson.id)).length;
   const inProgress = accessible.length > 0 && completedAccessible > 0 && completedAccessible < accessible.length;
   const started = accessible.some((lesson) => completed.has(lesson.id)) || inProgress;
+  const presentation = courseOfferPresentation({
+    bundlePriceCents: course.bundlePriceCents,
+    promotionalPriceCents: course.promotionalPriceCents ?? null,
+    promotionEnabled: course.promotionEnabled ?? false,
+  });
+  const forSale =
+    course.commerceStatus === "AVAILABLE" &&
+    presentation.effectiveCents != null &&
+    Number.isSafeInteger(presentation.effectiveCents) &&
+    presentation.effectiveCents > 0;
 
   return {
     id: course.id,
@@ -65,6 +78,7 @@ export function buildCourseCatalogCard(
             detail: `${completedAccessible} de ${accessible.length} aulas`,
           }
         : null,
+    offer: forSale ? presentation : null,
   };
 }
 

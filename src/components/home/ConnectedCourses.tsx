@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { AcquisitionLink } from "@/components/analytics/AcquisitionLink";
+import { CourseOfferPrice } from "@/components/commerce/CourseOfferPrice";
 import { Container } from "@/components/ui/Container";
 import { TrackedLink } from "@/components/ui/TrackedLink";
 import { buttonClass, navigationLinkClass } from "@/lib/button-styles";
@@ -38,6 +39,11 @@ function CoursePanel({
         <p className="mt-4 text-sm text-muted">
           {course.freeLessonCount} aulas grátis · {course.lessonCount} aulas · {course.moduleCount} módulos
         </p>
+        {course.offer ? (
+          <p className="mt-3 text-sm text-muted">
+            Formação completa · <CourseOfferPrice offer={course.offer} size="sm" />
+          </p>
+        ) : null}
         <p className="mt-6">
           <AcquisitionLink
             className={buttonClass("primary", "w-full sm:w-auto")}

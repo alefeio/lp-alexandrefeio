@@ -104,6 +104,10 @@ export async function createOrderForUser(userId: string, lines: CartLine[], chec
             listPriceCents: item.listPriceCents,
             creditAppliedCents: item.creditAppliedCents,
             finalPriceCents: item.finalPriceCents,
+            promotionActive:
+              item.productType === "COURSE" && quote.coursePromotionActive != null
+                ? quote.coursePromotionActive
+                : null,
           },
         });
         if (item.lessonIds.length > 0) {

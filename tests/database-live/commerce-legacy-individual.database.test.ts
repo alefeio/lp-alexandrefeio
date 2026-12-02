@@ -7,6 +7,7 @@ import {
   assertIsolatedCommerceDatabaseLive,
   assertIsolatedCommerceLiveConnection,
 } from "../../src/lib/db/urls";
+import { effectiveCoursePriceCents } from "../../src/lib/commerce/course-price";
 import { TRAFFIC_COURSE_SLUG } from "../../src/lib/learning/course-experience";
 import { PROVIDER_STATUS_UNKNOWN } from "../../src/lib/commerce/provider";
 
@@ -240,7 +241,7 @@ test("legado avulso piloto: bloqueia fresh, preserva recuperável e não bloquei
     const courseOrder = await createOrderForUser(userId, [{ type: "COURSE", id: course.id }], randomUUID());
     assert.equal(courseOrder.ok, true);
     if (!courseOrder.ok) return;
-    assert.equal(courseOrder.totalCents, course.bundlePriceCents ?? 9990);
+    assert.equal(courseOrder.totalCents, effectiveCoursePriceCents(course));
 
     const staleAfter = await prisma.order.findUnique({ where: { id: stale.id } });
     assert.equal(staleAfter?.status, "PENDING_PAYMENT");

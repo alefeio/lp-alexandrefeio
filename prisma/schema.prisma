@@ -728,6 +728,8 @@ model OrderItem {
   listPriceCents     Int
   creditAppliedCents Int
   finalPriceCents    Int
+  /// Snapshot imutável: true/false se COURSE usou promoção no momento da cotação; null em itens legados.
+  promotionActive    Boolean?
   createdAt          DateTime    @default(now())
   lessons            OrderItemLesson[]
   entitlements       Entitlement[]

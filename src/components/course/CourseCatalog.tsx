@@ -1,5 +1,6 @@
 import { AcquisitionLink } from "@/components/analytics/AcquisitionLink";
 import { ViewEvent } from "@/components/analytics/ViewEvent";
+import { CourseOfferPrice } from "@/components/commerce/CourseOfferPrice";
 import { ProductFlow, SitesPageVisual, TrafficCampaignVisual } from "@/components/course/CourseProductVisual";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Container } from "@/components/ui/Container";
@@ -52,6 +53,11 @@ function FormationPanel({ course }: { course: CourseCatalogCard }) {
         {course.lessonCount} aulas · {course.moduleCount} módulos
         {course.freeLessonCount > 0 ? ` · ${course.freeLessonCount} gratuitas` : ""}
       </p>
+      {course.offer ? (
+        <p className="mt-3 text-sm text-muted">
+          Formação completa · <CourseOfferPrice offer={course.offer} size="sm" />
+        </p>
+      ) : null}
       <div className="mt-5 min-w-0">
         {course.slug === TRAFFIC_COURSE_SLUG ? <TrafficCampaignVisual steps={trafficSteps} title="Da campanha à decisão" /> : null}
         {course.slug === SITES_COURSE_SLUG ? <SitesPageVisual /> : null}
