@@ -16,6 +16,7 @@ Cenário ilustrativo (somente QA): normal R$ 99,90 · promo R$ 29,90 · promoç�
 | `desktop-catalog-promo.png` | Catálogo `/cursos` |
 | `desktop-cart-promo.png` | Carrinho |
 | `desktop-checkout-promo.png` | Checkout promocional |
+| `desktop-checkout-credit.png` | Carrinho/checkout com crédito (99,90 − 29,90 = 70,00) |
 | `desktop-landing-promo-off.png` | Landing após desativar promoção |
 | `desktop-admin-history.png` | Histórico de oferta |
 | `mobile-course-landing-promo.png` | Landing mobile |

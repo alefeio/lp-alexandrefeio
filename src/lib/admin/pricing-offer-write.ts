@@ -137,6 +137,10 @@ export async function updateCourseOffer(actor: PricingActor, input: UpdateCourse
       return { ok: false as const, message: CONFLICT_MESSAGE };
     }
 
+    // Harness de teste: força falha de auditoria e rollback da alteração de oferta.
+    if (process.env.COM_PROMO_FORCE_AUDIT_FAIL === "1") {
+      throw new Error("audit_write_failed");
+    }
     await tx.adminAuditLog.create({
       data: {
         actorUserId: actor.userId,

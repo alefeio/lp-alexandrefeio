@@ -42,26 +42,48 @@ export async function quoteForUser(userId: string | null, lines: CartLine[]) {
   return quoteCart({ lines, ...catalog, sources, ownedLessonIds });
 }
 
+/** Lê o snapshot promocional imutável do pedido (não a cotação atual). */
+async function coursePromotionActiveFromOrder(
+  prismaClient: ReturnType<typeof getPrisma>,
+  orderId: string,
+): Promise<boolean | undefined> {
+  const item = await prismaClient.orderItem.findFirst({
+    where: { orderId, productType: "COURSE" },
+    select: { promotionActive: true },
+  });
+  if (!item || item.promotionActive == null) return undefined;
+  return item.promotionActive;
+}
+
 export async function createOrderForUser(userId: string, lines: CartLine[], checkoutKey: string) {
   if (!isCommerceEnabled()) return { ok: false as const, message: "As compras ainda não estão abertas." };
   const prisma = getPrisma();
   const quote = await quoteForUser(userId, lines);
   if (!quote.ok) return quote;
 
-  type Created = { id: string; status: string; totalCents: number };
+  type Created = { id: string; status: string; totalCents: number; coursePromotionActive?: boolean };
   let order: Created;
   try {
     const outcome = await prisma.$transaction(async (tx) => {
       await tx.$executeRaw(commerceCheckoutLockSql(userId));
 
-      const existing = await tx.order.findUnique({ where: { checkoutKey } });
+      const existing = await tx.order.findUnique({
+        where: { checkoutKey },
+        include: { items: { where: { productType: "COURSE" }, select: { promotionActive: true }, take: 1 } },
+      });
       if (existing) {
         if (existing.userId !== userId) {
           return { kind: "error" as const, message: "Não foi possível abrir este pedido." };
         }
+        const snap = existing.items[0]?.promotionActive;
         return {
           kind: "existing" as const,
-          order: { id: existing.id, status: existing.status, totalCents: existing.totalCents },
+          order: {
+            id: existing.id,
+            status: existing.status,
+            totalCents: existing.totalCents,
+            ...(snap != null ? { coursePromotionActive: snap } : {}),
+          },
         };
       }
 
@@ -92,7 +114,15 @@ export async function createOrderForUser(userId: string, lines: CartLine[], chec
           zeroValueUpgrade: quote.kind === "zero_upgrade",
         },
       });
+      let coursePromotionActive: boolean | undefined;
       for (const item of quote.items) {
+        const promotionActive =
+          item.productType === "COURSE" && quote.coursePromotionActive != null
+            ? quote.coursePromotionActive
+            : null;
+        if (item.productType === "COURSE" && promotionActive != null) {
+          coursePromotionActive = promotionActive;
+        }
         const row = await tx.orderItem.create({
           data: {
             orderId: created.id,
@@ -104,10 +134,7 @@ export async function createOrderForUser(userId: string, lines: CartLine[], chec
             listPriceCents: item.listPriceCents,
             creditAppliedCents: item.creditAppliedCents,
             finalPriceCents: item.finalPriceCents,
-            promotionActive:
-              item.productType === "COURSE" && quote.coursePromotionActive != null
-                ? quote.coursePromotionActive
-                : null,
+            promotionActive,
           },
         });
         if (item.lessonIds.length > 0) {
@@ -117,7 +144,15 @@ export async function createOrderForUser(userId: string, lines: CartLine[], chec
         }
         if (quote.kind === "zero_upgrade") await grantItem(tx, userId, row.id, item.lessonIds);
       }
-      return { kind: "created" as const, order: { id: created.id, status: created.status, totalCents: created.totalCents } };
+      return {
+        kind: "created" as const,
+        order: {
+          id: created.id,
+          status: created.status,
+          totalCents: created.totalCents,
+          ...(coursePromotionActive != null ? { coursePromotionActive } : {}),
+        },
+      };
     });
 
     if (outcome.kind === "error") return { ok: false as const, message: outcome.message };
@@ -134,12 +169,13 @@ export async function createOrderForUser(userId: string, lines: CartLine[], chec
     if (!isUniqueConstraintError(error)) throw error;
     const raced = await prisma.order.findUnique({ where: { checkoutKey } });
     if (!raced || raced.userId !== userId) return { ok: false as const, message: "Não foi possível abrir este pedido." };
+    const coursePromotionActive = await coursePromotionActiveFromOrder(prisma, raced.id);
     return {
       ok: true as const,
       orderId: raced.id,
       status: raced.status,
       totalCents: raced.totalCents,
-      ...(quote.coursePromotionActive != null ? { coursePromotionActive: quote.coursePromotionActive } : {}),
+      ...(coursePromotionActive != null ? { coursePromotionActive } : {}),
     };
   }
 
@@ -149,7 +185,7 @@ export async function createOrderForUser(userId: string, lines: CartLine[], chec
     orderId: order.id,
     status: order.status,
     totalCents: order.totalCents,
-    ...(quote.coursePromotionActive != null ? { coursePromotionActive: quote.coursePromotionActive } : {}),
+    ...(order.coursePromotionActive != null ? { coursePromotionActive: order.coursePromotionActive } : {}),
   };
 }
 

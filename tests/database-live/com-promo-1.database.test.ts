@@ -233,4 +233,113 @@ test("COM-PROMO-1: oferta, pedido, snapshot, legado course write e permissões",
   const normalItem = await prisma.orderItem.findFirst({ where: { orderId: orderNormal.orderId } });
   assert.equal(normalItem?.listPriceCents, 7990);
   assert.equal(normalItem?.promotionActive, false);
+  await prisma.order.update({ where: { id: orderNormal.orderId }, data: { status: "CANCELLED" } });
+
+  // Reuso do mesmo checkoutKey após mudança de oferta: metadado vem do snapshot do pedido.
+  current = await prisma.course.findUniqueOrThrow({ where: { id: course.id } });
+  const reactivated = await updateCourseOffer(actor, {
+    courseId: course.id,
+    normalAmountBrl: "79,90",
+    promotionalAmountBrl: "29,90",
+    promotionEnabled: true,
+    expectedUpdatedAt: current.updatedAt.toISOString(),
+    confirmAvailable: true,
+  });
+  assert.equal(reactivated.ok, true);
+  const userReuse = `com-promo-reuse-${stamp}`;
+  await prisma.user.create({
+    data: {
+      id: userReuse,
+      name: "Aluno Reuse",
+      email: `com-promo-reuse-${stamp}@example.com`,
+      emailVerified: true,
+      role: "USER",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
+  });
+  const checkoutKeyReuse = randomUUID();
+  const first = await createOrderForUser(userReuse, [{ type: "COURSE", id: course.id }], checkoutKeyReuse);
+  assert.equal(first.ok, true, first.ok ? "" : first.message);
+  if (!first.ok) return;
+  assert.equal(first.coursePromotionActive, true);
+  assert.equal(first.totalCents, 2990);
+  current = await prisma.course.findUniqueOrThrow({ where: { id: course.id } });
+  const endPromo = await updateCourseOffer(actor, {
+    courseId: course.id,
+    normalAmountBrl: "79,90",
+    promotionalAmountBrl: "29,90",
+    promotionEnabled: false,
+    expectedUpdatedAt: current.updatedAt.toISOString(),
+    confirmAvailable: true,
+  });
+  assert.equal(endPromo.ok, true);
+  const reused = await createOrderForUser(userReuse, [{ type: "COURSE", id: course.id }], checkoutKeyReuse);
+  assert.equal(reused.ok, true, reused.ok ? "" : reused.message);
+  if (!reused.ok) return;
+  assert.equal(reused.orderId, first.orderId);
+  assert.equal(reused.totalCents, 2990);
+  assert.equal(reused.coursePromotionActive, true);
+
+  // Concorrência administrativa CAS: uma gravação vence, a outra conflita.
+  current = await prisma.course.findUniqueOrThrow({ where: { id: course.id } });
+  const expectedAt = current.updatedAt.toISOString();
+  const [a, b] = await Promise.all([
+    updateCourseOffer(actor, {
+      courseId: course.id,
+      normalAmountBrl: "69,90",
+      promotionalAmountBrl: "19,90",
+      promotionEnabled: true,
+      expectedUpdatedAt: expectedAt,
+      confirmAvailable: true,
+    }),
+    updateCourseOffer(actor, {
+      courseId: course.id,
+      normalAmountBrl: "59,90",
+      promotionalAmountBrl: "15,90",
+      promotionEnabled: true,
+      expectedUpdatedAt: expectedAt,
+      confirmAvailable: true,
+    }),
+  ]);
+  const wins = [a, b].filter((r) => r.ok).length;
+  const conflicts = [a, b].filter((r) => !r.ok && r.message === CONFLICT_MESSAGE).length;
+  assert.equal(wins, 1);
+  assert.equal(conflicts, 1);
+
+  // Falha na auditoria: oferta não muda.
+  current = await prisma.course.findUniqueOrThrow({ where: { id: course.id } });
+  const beforeAuditFail = {
+    bundle: current.bundlePriceCents,
+    promo: current.promotionalPriceCents,
+    enabled: current.promotionEnabled,
+    audits: await prisma.adminAuditLog.count({
+      where: { targetId: course.id, action: "course_price_offer_set" },
+    }),
+  };
+  process.env.COM_PROMO_FORCE_AUDIT_FAIL = "1";
+  try {
+    await assert.rejects(
+      () =>
+        updateCourseOffer(actor, {
+          courseId: course.id,
+          normalAmountBrl: "49,90",
+          promotionalAmountBrl: "9,90",
+          promotionEnabled: true,
+          expectedUpdatedAt: current.updatedAt.toISOString(),
+          confirmAvailable: true,
+        }),
+      /audit_write_failed/,
+    );
+  } finally {
+    delete process.env.COM_PROMO_FORCE_AUDIT_FAIL;
+  }
+  const afterAuditFail = await prisma.course.findUniqueOrThrow({ where: { id: course.id } });
+  assert.equal(afterAuditFail.bundlePriceCents, beforeAuditFail.bundle);
+  assert.equal(afterAuditFail.promotionalPriceCents, beforeAuditFail.promo);
+  assert.equal(afterAuditFail.promotionEnabled, beforeAuditFail.enabled);
+  assert.equal(
+    await prisma.adminAuditLog.count({ where: { targetId: course.id, action: "course_price_offer_set" } }),
+    beforeAuditFail.audits,
+  );
 });

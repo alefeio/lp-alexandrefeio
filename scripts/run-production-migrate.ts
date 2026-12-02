@@ -269,9 +269,10 @@ async function main() {
     );
   }
 
-  if (before.pending.length !== 1 || before.pending[0] !== migrationName) {
+  // FIFO: autoriza uma migration por vez; várias pendentes são ok se a próxima da fila for a nomeada.
+  if (before.pending[0] !== migrationName) {
     throw new Error(
-      `Abortado: pendências inesperadas (${before.pending.join(", ") || "nenhuma"}). Esperado somente ${migrationName}.`,
+      `Abortado: próxima pendência é ${before.pending[0] ?? "nenhuma"}, não ${migrationName}. Pendentes: ${before.pending.join(", ") || "nenhuma"}. Aplicar em ordem, uma autorização por migration.`,
     );
   }
 
