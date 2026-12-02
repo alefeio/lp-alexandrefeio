@@ -443,7 +443,7 @@ test("COM-PROMO-1.2: rollback atômico 9990/2990/ativa → 2990/null/off + conti
   assert.equal(priorItem?.listPriceCents, 2990);
   assert.equal(priorItem?.promotionActive, true);
 
-  let current = await prisma.course.findUniqueOrThrow({ where: { id: course.id } });
+  const current = await prisma.course.findUniqueOrThrow({ where: { id: course.id } });
   const recovered = await recoverCourseOfferToApprovedEffective(actor, {
     courseId: course.id,
     expectedUpdatedAt: current.updatedAt.toISOString(),

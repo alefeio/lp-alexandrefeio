@@ -251,7 +251,7 @@ async function invokeMigrateScript(input: {
 
 async function main() {
   const scenarios: Array<{ name: string; ok: boolean; detail?: string }> = [];
-  let password = randomBytes(18).toString("base64url");
+  const password = randomBytes(18).toString("base64url");
 
   console.log(JSON.stringify({ phase: "start", container: CONTAINER, port: PORT }, null, 2));
 
