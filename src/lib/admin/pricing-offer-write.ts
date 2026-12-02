@@ -167,6 +167,130 @@ export async function updateCourseOffer(actor: PricingActor, input: UpdateCourse
   return result;
 }
 
+/**
+ * Recuperação comercial atômica antes de rollback de app:
+ * preço normal ← efetivo aprovado; promo removida; promoção desativada.
+ * Uma única transação (via updateCourseOffer) — não expõe o preço maior no meio.
+ * Ex.: 9990/2990/ativa → 2990/null/false.
+ */
+export async function recoverCourseOfferToApprovedEffective(
+  actor: PricingActor,
+  input: {
+    courseId: string;
+    expectedUpdatedAt: string;
+    confirmAvailable: boolean;
+  },
+): Promise<PricingResult> {
+  if (!actor.userId || !isAdminRole(actor.role)) {
+    return { ok: false, message: "Sem acesso." };
+  }
+
+  const prisma = getPrisma();
+  const current = await prisma.course.findUnique({
+    where: { id: input.courseId },
+    select: {
+      id: true,
+      bundlePriceCents: true,
+      promotionalPriceCents: true,
+      promotionEnabled: true,
+      updatedAt: true,
+    },
+  });
+  if (!current) return { ok: false, message: "Curso não encontrado." };
+
+  const effective = effectiveCoursePriceCents(current);
+  if (effective == null || !Number.isSafeInteger(effective) || effective <= 0) {
+    return { ok: false, message: "Preço efetivo aprovado indisponível para recuperação." };
+  }
+
+  return updateCourseOffer(actor, {
+    courseId: input.courseId,
+    normalAmountBrl: formatCentsToBrl(effective),
+    promotionalAmountBrl: "",
+    promotionEnabled: false,
+    expectedUpdatedAt: input.expectedUpdatedAt,
+    confirmAvailable: input.confirmAvailable,
+  });
+}
+
+/**
+ * Contingência verificável quando o Admin/Pricing Desk estiver indisponível:
+ * tira o curso de venda (NOT_FOR_SALE) para impedir novas aquisições com preço incorreto
+ * até a recuperação atômica de oferta. Pedidos já criados permanecem intactos.
+ */
+export async function contingencyWithdrawCourseSale(
+  actor: PricingActor,
+  input: { courseId: string; expectedUpdatedAt: string; reason: string },
+): Promise<PricingResult> {
+  if (!actor.userId || !isAdminRole(actor.role)) {
+    return { ok: false, message: "Sem acesso." };
+  }
+  const reason = input.reason.trim();
+  if (!reason) return { ok: false, message: "Informe o motivo da contingência." };
+
+  const expected = parseExpectedUpdatedAt(input.expectedUpdatedAt);
+  if (!expected.ok) return expected;
+
+  const prisma = getPrisma();
+  const current = await prisma.course.findUnique({
+    where: { id: input.courseId },
+    select: {
+      id: true,
+      commerceStatus: true,
+      bundlePriceCents: true,
+      promotionalPriceCents: true,
+      promotionEnabled: true,
+      updatedAt: true,
+    },
+  });
+  if (!current) return { ok: false, message: "Curso não encontrado." };
+  if (!timestampsMatch(current.updatedAt, expected.date)) {
+    return { ok: false, message: CONFLICT_MESSAGE };
+  }
+  if (current.commerceStatus === "NOT_FOR_SALE") {
+    return { ok: true, message: "Curso já está fora de venda." };
+  }
+
+  const before = snapshotOf(current);
+
+  const result = await prisma.$transaction(async (tx) => {
+    const updated = await tx.course.updateMany({
+      where: {
+        id: current.id,
+        updatedAt: expected.date,
+        commerceStatus: "AVAILABLE",
+      },
+      data: {
+        commerceStatus: "NOT_FOR_SALE",
+        updatedById: actor.userId,
+      },
+    });
+    if (updated.count !== 1) {
+      return { ok: false as const, message: CONFLICT_MESSAGE };
+    }
+
+    await tx.adminAuditLog.create({
+      data: {
+        actorUserId: actor.userId,
+        action: "course_sale_withdraw_contingency",
+        targetType: "course",
+        targetId: current.id,
+        summary: `Contingência: curso fora de venda. ${reason}. Oferta vigente preservada: ${coursePriceOfferAuditSummary({ before, after: before })}`.slice(
+          0,
+          500,
+        ),
+      },
+    });
+
+    return {
+      ok: true as const,
+      message: "Curso retirado de venda (contingência). Novas aquisições bloqueadas até a recuperação da oferta.",
+    };
+  });
+
+  return result;
+}
+
 export async function listCoursePriceOfferAudit(courseId: string, limit = 30) {
   const rows = await getPrisma().adminAuditLog.findMany({
     where: { action: "course_price_offer_set", targetType: "course", targetId: courseId },

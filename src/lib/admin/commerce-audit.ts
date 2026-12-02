@@ -5,7 +5,8 @@ export type AdminAuditAction =
   | "test_account_clear"
   | "payment_inspect"
   | "payment_reconcile"
-  | "course_price_offer_set";
+  | "course_price_offer_set"
+  | "course_sale_withdraw_contingency";
 
 export type AdminAuditTargetType = "user" | "payment" | "order" | "course";
 

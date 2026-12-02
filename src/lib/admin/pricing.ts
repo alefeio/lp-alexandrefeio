@@ -2,7 +2,9 @@ import "server-only";
 
 import { projectPricingDesk, type PricingCourseDesk, type PricingCourseSummary } from "@/lib/admin/pricing-core";
 import {
+  contingencyWithdrawCourseSale,
   listCoursePriceOfferAudit,
+  recoverCourseOfferToApprovedEffective,
   updateCourseOffer,
   type UpdateCourseOfferInput,
 } from "@/lib/admin/pricing-offer-write";
@@ -132,6 +134,20 @@ export async function updateProductPrice(actor: PricingActor, input: UpdateProdu
 
 export async function saveCourseOffer(actor: PricingActor, input: UpdateCourseOfferInput) {
   return updateCourseOffer(actor, input);
+}
+
+export async function recoverApprovedEffectiveOffer(
+  actor: PricingActor,
+  input: { courseId: string; expectedUpdatedAt: string; confirmAvailable: boolean },
+) {
+  return recoverCourseOfferToApprovedEffective(actor, input);
+}
+
+export async function contingencyWithdrawSale(
+  actor: PricingActor,
+  input: { courseId: string; expectedUpdatedAt: string; reason: string },
+) {
+  return contingencyWithdrawCourseSale(actor, input);
 }
 
 export async function loadCoursePriceOfferHistory(courseId: string) {

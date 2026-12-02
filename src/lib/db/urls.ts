@@ -369,17 +369,29 @@ export function readMigrationDatabaseHost(
   }
 }
 
+/** Migrations COM-PROMO-1 autorizadas em Production (lista ordenada exclusiva). */
+export const COM_PROMO_1_AUTHORIZED_MIGRATIONS = [
+  "20261202010000_com_promo_1_course_promotional_pricing",
+  "20261202020000_com_promo_1_1_order_item_promotion_snapshot",
+] as const;
+
 export type AuthorizedProductionMigrateInput = {
   env?: Record<string, string | undefined>;
-  /** Nome exato da pasta/migration autorizada (única permitida nesta execução). */
-  migrationName: string;
+  /**
+   * Lista ordenada de migrations autorizadas nesta execução.
+   * Deve coincidir exatamente com a lista pendente no banco.
+   * Aceita uma única migration (releases unitárias).
+   */
+  migrationNames?: string[];
+  /** Compat: equivalente a `migrationNames: [migrationName]`. */
+  migrationName?: string;
 };
 
 export type AuthorizedProductionMigrateResult =
   | {
       ok: true;
       databaseEnv: "production";
-      migrationName: string;
+      migrationNames: string[];
       expectedHost: string;
       actualHost: string;
     }
@@ -394,19 +406,78 @@ function isVercelPlatformRuntime(env: Record<string, string | undefined>): boole
   );
 }
 
+/** Normaliza CSV / lista CLI em nomes não vazios, preservando ordem. */
+export function parseMigrationNameList(raw: string | string[] | undefined | null): string[] {
+  if (raw == null) return [];
+  const parts = Array.isArray(raw) ? raw : raw.split(",");
+  return parts.map((part) => part.trim()).filter(Boolean);
+}
+
+export function normalizeAuthorizedMigrationNames(input: {
+  migrationNames?: string[];
+  migrationName?: string;
+}): string[] {
+  const fromList = parseMigrationNameList(input.migrationNames);
+  if (fromList.length > 0) return fromList;
+  const single = input.migrationName?.trim();
+  return single ? [single] : [];
+}
+
+/**
+ * Exige igualdade exata (mesmos nomes, mesma ordem, mesmo comprimento)
+ * entre a lista autorizada e as pendências do banco.
+ */
+export function pendingMatchesAuthorized(
+  pending: string[],
+  authorized: string[],
+): { ok: true } | { ok: false; message: string } {
+  if (authorized.length === 0) {
+    return { ok: false, message: "Lista autorizada de migrations está vazia." };
+  }
+  if (pending.length !== authorized.length) {
+    return {
+      ok: false,
+      message: `Abortado: pendentes (${pending.length}) ≠ autorizadas (${authorized.length}). Pendentes: ${pending.join(", ") || "nenhuma"}. Autorizadas: ${authorized.join(", ")}.`,
+    };
+  }
+  for (let i = 0; i < authorized.length; i += 1) {
+    if (pending[i] !== authorized[i]) {
+      return {
+        ok: false,
+        message: `Abortado: pendência na posição ${i} é ${pending[i] ?? "nenhuma"}, não ${authorized[i]}. Pendentes: ${pending.join(", ")}. Autorizadas: ${authorized.join(", ")}.`,
+      };
+    }
+  }
+  return { ok: true };
+}
+
+function readConfirmedMigrationNames(env: Record<string, string | undefined>): string[] | null {
+  const fromNames = parseMigrationNameList(env.PRODUCTION_MIGRATE_NAMES);
+  if (fromNames.length > 0) return fromNames;
+  const single = env.PRODUCTION_MIGRATE_NAME?.trim();
+  if (single) return [single];
+  return null;
+}
+
+function sameMigrationList(a: string[], b: string[]): boolean {
+  if (a.length !== b.length) return false;
+  return a.every((name, index) => name === b[index]);
+}
+
 /**
  * Modo explícito para migrate em Production por operador local.
  * Preserva DATABASE_ENV/VERCEL_ENV reais; não substitui rótulos por development/preview.
  * Nunca autoriza execução no runtime da plataforma Vercel.
+ * A lista autorizada deve ser confirmada em env e coincidirá depois com as pendências.
  */
 export function evaluateAuthorizedProductionMigrate(
   input: AuthorizedProductionMigrateInput,
 ): AuthorizedProductionMigrateResult {
   const env = input.env ?? process.env;
-  const migrationName = input.migrationName.trim();
+  const migrationNames = normalizeAuthorizedMigrationNames(input);
 
-  if (!migrationName) {
-    return { ok: false, message: "migrationName é obrigatório." };
+  if (migrationNames.length === 0) {
+    return { ok: false, message: "Informe migrationNames (lista ordenada) ou migrationName." };
   }
 
   if (isVercelPlatformRuntime(env)) {
@@ -438,14 +509,18 @@ export function evaluateAuthorizedProductionMigrate(
     };
   }
 
-  const confirmedName = env.PRODUCTION_MIGRATE_NAME?.trim();
-  if (!confirmedName) {
-    return { ok: false, message: "Defina PRODUCTION_MIGRATE_NAME com a migration exata." };
-  }
-  if (confirmedName !== migrationName) {
+  const confirmedNames = readConfirmedMigrationNames(env);
+  if (!confirmedNames) {
     return {
       ok: false,
-      message: "PRODUCTION_MIGRATE_NAME não confere com a migration solicitada.",
+      message:
+        "Defina PRODUCTION_MIGRATE_NAMES (lista CSV ordenada) ou PRODUCTION_MIGRATE_NAME (release unitária).",
+    };
+  }
+  if (!sameMigrationList(confirmedNames, migrationNames)) {
+    return {
+      ok: false,
+      message: "PRODUCTION_MIGRATE_NAMES/NAME não confere com a lista de migrations solicitada.",
     };
   }
 
@@ -471,7 +546,7 @@ export function evaluateAuthorizedProductionMigrate(
   return {
     ok: true,
     databaseEnv: "production",
-    migrationName,
+    migrationNames,
     expectedHost,
     actualHost,
   };
@@ -479,7 +554,7 @@ export function evaluateAuthorizedProductionMigrate(
 
 export function assertAuthorizedProductionMigrate(input: AuthorizedProductionMigrateInput): {
   databaseEnv: "production";
-  migrationName: string;
+  migrationNames: string[];
   expectedHost: string;
   actualHost: string;
 } {
@@ -489,7 +564,7 @@ export function assertAuthorizedProductionMigrate(input: AuthorizedProductionMig
   }
   return {
     databaseEnv: result.databaseEnv,
-    migrationName: result.migrationName,
+    migrationNames: result.migrationNames,
     expectedHost: result.expectedHost,
     actualHost: result.actualHost,
   };

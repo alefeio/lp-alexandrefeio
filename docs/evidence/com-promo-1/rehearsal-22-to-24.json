@@ -1,0 +1,54 @@
+{
+  "phase": "done",
+  "ok": true,
+  "container": "lp-com-promo-migrate-rehearsal-pg17",
+  "host": "127.0.0.1",
+  "port": "55436",
+  "database": "com_promo_rehearsal",
+  "userFingerprint": "ddd33e6d1f3b",
+  "baselineMigrations": 22,
+  "targetMigrations": 24,
+  "productionTouched": false,
+  "commerceQaTouched": false,
+  "scenarios": [
+    {
+      "name": "baseline_22_ready",
+      "ok": true,
+      "detail": "pending=20261202010000_com_promo_1_course_promotional_pricing,20261202020000_com_promo_1_1_order_item_promotion_snapshot"
+    },
+    {
+      "name": "refuse_only_first_when_both_pending",
+      "ok": true,
+      "detail": "npm warn Unknown env config \"devdir\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n◇ injected env (11) from .env.local\n◇ injected env (0) from .env\nAbortado: pendentes (2) ≠ autorizadas (1). Pendentes: 20261202010000_com_promo_1_course_promotional_pricing, 20261202020000_com_promo_1_1_order_item_promotion_snapshot. Autorizadas: 20261202010000_com_promo_1_course_promotional_pricing.\n"
+    },
+    {
+      "name": "refuse_incorrect_list",
+      "ok": true,
+      "detail": "npm warn Unknown env config \"devdir\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n◇ injected env (11) from .env.local\n◇ injected env (0) from .env\nAbortado: pendência na posição 1 é 20261202020000_com_promo_1_1_order_item_promotion_snapshot, não 20269999000000_wrong. Pendentes: 20261202010000_com_promo_1_course_promotional_pricing, 20261202020000_com_promo_1_1_order_item_promotion_snapshot. Autorizadas: 20261202010000_com_promo_1_course_promotional_pricing, 20269999000000_wrong.\n"
+    },
+    {
+      "name": "refuse_unexpected_extra",
+      "ok": true,
+      "detail": "npm warn Unknown env config \"devdir\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n◇ injected env (11) from .env.local\n◇ injected env (0) from .env\nAbortado: pendentes (2) ≠ autorizadas (3). Pendentes: 20261202010000_com_promo_1_course_promotional_pricing, 20261202020000_com_promo_1_1_order_item_promotion_snapshot. Autorizadas: 20261202010000_com_promo_1_course_promotional_pricing, 20261202020000_com_promo_1_1_order_item_promotion_snapshot, 20269999000000_extra.\n"
+    },
+    {
+      "name": "refuse_wrong_order",
+      "ok": true,
+      "detail": "npm warn Unknown env config \"devdir\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n◇ injected env (11) from .env.local\n◇ injected env (0) from .env\nAbortado: pendência na posição 0 é 20261202010000_com_promo_1_course_promotional_pricing, não 20261202020000_com_promo_1_1_order_item_promotion_snapshot. Pendentes: 20261202010000_com_promo_1_course_promotional_pricing, 20261202020000_com_promo_1_1_order_item_promotion_snapshot. Autorizadas: 20261202020000_com_promo_1_1_order_item_promotion_snapshot, 20261202010000_com_promo_1_course_promotional_pricing.\n"
+    },
+    {
+      "name": "check_exact_list_no_write",
+      "ok": true,
+      "detail": "code=0 before=22 after=22"
+    },
+    {
+      "name": "authorized_deploy_22_to_24",
+      "ok": true,
+      "detail": "code=0 applied=24 pending=none"
+    },
+    {
+      "name": "post_migrate_invariants",
+      "ok": true
+    }
+  ]
+}
