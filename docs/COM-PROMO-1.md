@@ -25,3 +25,17 @@ Landing, painel de compra, serviços e JSON-LD usam o preço efetivo; promoção
 ## Escopo
 
 Somente cursos. Aulas/módulos sem promoção nesta sprint. Oferta única de Tráfego Pago preservada.
+
+## Homologação (commerce_qa)
+
+- Runtime: `http://localhost:3010` · Postgres `commerce_qa` @ `127.0.0.1:55434`
+- Seed ilustrativo: `npx tsx scripts/seed-com-promo-1-homolog.ts` (99,90 / 29,90 / ativa)
+- Evidências: `docs/evidence/com-promo-1/`
+- Branch: `feature/com-promo-1-promotional-pricing` · BASE `0583b7b` · HEAD do commit de entrega
+
+## Publicação
+
+1. Aceite do draft PR.
+2. Merge autorizado.
+3. Migration deploy em Production (aditiva).
+4. Admin configura 99,90 / 29,90 / ativa — **não** via seed automatizado.
