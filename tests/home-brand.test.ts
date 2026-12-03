@@ -17,7 +17,7 @@ test("home posiciona as duas formações e não a landing de um único curso", (
   const connected = readFileSync(new URL("../src/components/home/ConnectedCourses.tsx", import.meta.url), "utf8");
   assert.match(home, /ImmersiveHomeHero/);
   assert.match(home, /ConnectedCourses/);
-  assert.match(home, /FreeCourseJourney/);
+  assert.equal(home.includes("FreeCourseJourney"), false);
   assert.match(home, /HomeModalities/);
   assert.match(home, /HomeResults/);
   assert.match(home, /HomeAbout/);
@@ -26,6 +26,10 @@ test("home posiciona as duas formações e não a landing de um único curso", (
   assert.equal(home.includes("CourseDecisionGuide"), false);
   assert.match(connected, /href="\/cursos"/);
   assert.match(connected, /freeLessonCount/);
+  assert.match(connected, /id="formacoes"/);
+  assert.match(connected, /id="aulas-gratuitas"/);
+  assert.match(connected, /Começar gratuitamente/);
+  assert.match(connected, /Conhecer o curso/);
   assert.equal(home.includes("Porta de entrada do curso de Tráfego Pago"), false);
   assert.equal(home.includes("Conhecimento sem aplicação não muda o negócio"), false);
   assert.equal(home.includes("Meu primeiro mapa de tráfego"), false);

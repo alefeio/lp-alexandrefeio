@@ -46,8 +46,10 @@ test("curso, aula gratuita e paywall separam compra, continuidade e navegação"
   const cart = source("src/components/commerce/CartScreen.tsx");
   const checkout = source("src/components/commerce/CheckoutScreen.tsx");
   assert.match(courseHero, /event="course_free_start"/);
+  assert.match(courseHero, /AddToCartButton/);
+  assert.match(courseHero, /hero_comprar_curso/);
   assert.match(courseHero, /buttonClass\("primary"\)/);
-  assert.match(courseHero, /navigationLinkClass\("on-ink"\)/);
+  assert.match(courseHero, /buttonClass\(courseOpen \? "secondary" : "primary"/);
   assert.match(courseHero, /Continuar curso/);
   assert.match(freeLessons, /Começar aula grátis/);
   assert.match(freeLessons, /event="course_free_start"/);

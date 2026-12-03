@@ -88,14 +88,13 @@ export function CourseSales({ course, ownedLessonIds = [] }: { course: SalesCour
         eyebrow={copy.heroEyebrow}
         title={copy.heroTitle}
         support={copy.heroSupport}
-        primaryCta={copy.primaryCta}
-        primaryCtaName={copy.primaryCtaName}
-        secondaryCta={copy.secondaryCta}
-        secondaryHref={copy.secondaryHref}
-        secondaryCtaName={copy.secondaryCtaName}
         riskNote={copy.heroRiskNote}
-        primaryHref={firstFree ? `/aulas/${firstFree.slug}` : "#aulas-gratuitas"}
         ownsAllPaid={ownsAllPaid}
+        hasPartialPurchase={hasPartialPurchase}
+        courseOpen={courseOpen && !hidePrices}
+        courseId={course.id}
+        paidLessonIds={paidLessons.map((lesson) => lesson.id)}
+        firstFreeHref={firstFree?.hasBody ? `/aulas/${firstFree.slug}` : null}
         priceLabel={formatHeroPrice(offer.effectiveCents, courseOpen && !hidePrices)}
         priceOffer={courseOpen && !hidePrices ? offer : null}
       />

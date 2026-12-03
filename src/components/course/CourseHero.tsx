@@ -1,13 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AcquisitionLink } from "@/components/analytics/AcquisitionLink";
+import { AddToCartButton } from "@/components/commerce/AddToCartButton";
+import { CourseOfferPrice, courseOfferCtaLabel } from "@/components/commerce/CourseOfferPrice";
 import { SitesPageVisual } from "@/components/course/CourseProductVisual";
 import { Container } from "@/components/ui/Container";
-import { buttonClass, navigationLinkClass } from "@/lib/button-styles";
+import { buttonClass } from "@/lib/button-styles";
+import type { CourseOfferPresentation } from "@/lib/commerce/course-price";
 import { TRAFFIC_COURSE_SLUG } from "@/lib/learning/course-experience";
 import { SITES_COURSE_SLUG } from "@/lib/learning/sites-course";
-import { CourseOfferPrice } from "@/components/commerce/CourseOfferPrice";
-import type { CourseOfferPresentation } from "@/lib/commerce/course-price";
 import { formatPriceCents } from "@/lib/learning/money";
 import type { ReactNode } from "react";
 
@@ -18,14 +19,13 @@ export function CourseHero({
   eyebrow,
   title,
   support,
-  primaryCta,
-  primaryCtaName,
-  secondaryCta,
-  secondaryHref,
-  secondaryCtaName,
   riskNote,
-  primaryHref,
   ownsAllPaid,
+  hasPartialPurchase,
+  courseOpen,
+  courseId,
+  paidLessonIds,
+  firstFreeHref,
   priceLabel,
   priceOffer = null,
 }: {
@@ -33,18 +33,19 @@ export function CourseHero({
   eyebrow: string;
   title: string;
   support: string;
-  primaryCta: string;
-  primaryCtaName: string;
-  secondaryCta: string;
-  secondaryHref: string;
-  secondaryCtaName: string;
   riskNote: string | null;
-  primaryHref: string;
   ownsAllPaid: boolean;
+  hasPartialPurchase: boolean;
+  courseOpen: boolean;
+  courseId: string;
+  paidLessonIds: string[];
+  firstFreeHref: string | null;
   priceLabel: string | null;
   priceOffer?: CourseOfferPresentation | null;
 }) {
   const isTraffic = slug === TRAFFIC_COURSE_SLUG;
+  const buyLabel =
+    priceOffer && courseOpen ? courseOfferCtaLabel("Comprar curso completo", priceOffer) : "Comprar curso completo";
 
   return (
     <section
@@ -87,32 +88,50 @@ export function CourseHero({
               Formação completa · <span className="text-accent">{priceLabel}</span>
             </p>
           ) : null}
-          <div className="mt-5 flex flex-col items-start gap-3 max-[380px]:mt-2.5 max-[380px]:gap-1 sm:mt-6">
+          <div className="mt-5 flex flex-col items-stretch gap-3 max-[380px]:mt-2.5 max-[380px]:gap-2 sm:mt-6 sm:flex-row sm:flex-wrap sm:items-center">
             {ownsAllPaid ? (
               <Link className={buttonClass("primary")} href="/app/aprendizado">
                 Continuar curso
               </Link>
             ) : (
               <>
-                <AcquisitionLink
-                  className={buttonClass("primary")}
-                  href={primaryHref}
-                  event="course_free_start"
-                  payload={{ course_slug: slug, cta_name: primaryCtaName }}
-                >
-                  {primaryCta}
-                </AcquisitionLink>
-                <AcquisitionLink
-                  className={navigationLinkClass("on-ink")}
-                  href={secondaryHref}
-                  event="course_cta_click"
-                  payload={{ course_slug: slug, cta_name: secondaryCtaName }}
-                >
-                  {secondaryCta}
-                </AcquisitionLink>
+                {courseOpen ? (
+                  <AddToCartButton
+                    id={courseId}
+                    type="COURSE"
+                    label={buyLabel}
+                    lessonIds={paidLessonIds}
+                    className="mt-0 w-full sm:w-auto"
+                    analyticsEvent="course_cta_click"
+                    analyticsPayload={{
+                      course_slug: slug,
+                      cta_name: "hero_comprar_curso",
+                      cta_location: "course_hero",
+                    }}
+                  />
+                ) : null}
+                {firstFreeHref ? (
+                  <AcquisitionLink
+                    className={buttonClass(courseOpen ? "secondary" : "primary", "w-full sm:w-auto")}
+                    href={firstFreeHref}
+                    event="course_free_start"
+                    payload={{
+                      course_slug: slug,
+                      cta_name: "hero_comecar_gratuitamente",
+                      cta_location: "course_hero",
+                    }}
+                  >
+                    Começar gratuitamente
+                  </AcquisitionLink>
+                ) : null}
               </>
             )}
           </div>
+          {hasPartialPurchase && !ownsAllPaid && courseOpen ? (
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-on-ink-muted">
+              Compras anteriores elegíveis viram crédito automaticamente no checkout.
+            </p>
+          ) : null}
           {riskNote ? <p className="mt-3 max-w-lg text-sm leading-relaxed text-on-ink-muted">{riskNote}</p> : null}
         </div>
         <div className="min-w-0">
