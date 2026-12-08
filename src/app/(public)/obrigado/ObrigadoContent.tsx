@@ -26,6 +26,11 @@ export function ObrigadoContent() {
       <p className="mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg">{greeting}</p>
       {state.confirmationSent ? (
         <p className="mt-3 text-sm text-muted">Enviei uma confirmação para o seu e-mail.</p>
+      ) : state.persisted || state.firstName ? (
+        <p className="mt-3 text-sm text-muted">
+          Sua solicitação foi registrada. Se a confirmação por e-mail não chegar, o atendimento segue normalmente —
+          você também pode falar comigo pelo WhatsApp.
+        </p>
       ) : null}
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">

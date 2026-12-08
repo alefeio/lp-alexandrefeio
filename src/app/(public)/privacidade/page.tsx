@@ -30,9 +30,13 @@ export default function PrivacyPage() {
           <div className="mt-8 space-y-6 text-base leading-relaxed text-muted">
             <p>
               O formulário de {host} envia nome, empresa, WhatsApp, e-mail e o interesse escolhido. Esses dados servem
-              para responder ao contato e para enviar a confirmação desta solicitação. Eles não são vendidos. O
-              formulário não grava essa mensagem em banco de dados: ela passa por um provedor de e-mail e chega na
-              caixa de {siteConfig.fullName}.
+              para responder ao contato e, quando possível, para enviar a confirmação desta solicitação. Eles não são
+              vendidos. A solicitação fica registrada no banco da plataforma para atendimento comercial por{" "}
+              {siteConfig.fullName}. O e-mail é um canal complementar de notificação e não é a única forma de
+              preservação do contato. Os dados do formulário institucional ficam disponíveis na área administrativa
+              autorizada e seguem retenção alinhada ao atendimento (até 24 meses a partir do envio, salvo obrigação
+              legal diversa). Eliminação ou anonimização sob pedido de privacidade é feita por procedimento
+              administrativo, sem exclusão operacional rotineira na interface.
             </p>
             <p>
               Quem cria uma conta informa nome, e-mail e senha. A senha fica armazenada apenas como hash. O e-mail é

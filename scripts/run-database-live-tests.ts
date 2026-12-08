@@ -58,6 +58,7 @@ async function main() {
           "commerce-admin-audit.database.test.ts",
           "commerce-shared-protection.database.test.ts",
           "com-promo-1.database.test.ts",
+          "com-leads-1.database.test.ts",
           "ai-idempotency.live.test.ts",
         ])
       : null;

@@ -1,50 +1,68 @@
 "use server";
 
-import { Resend } from "resend";
-import { dispatchLeadEmails, prepareLead, type LeadErrors, type LeadInput } from "@/lib/lead";
+import { persistContactLead } from "@/lib/contact-leads/persist";
+import { processContactLeadNotifications } from "@/lib/contact-leads/notify";
+import { consumeContactLeadRateLimit } from "@/lib/contact-leads/rate-limit";
+import { prepareLead, type LeadErrors, type LeadInput } from "@/lib/lead";
 
 export type SubmitLeadResult =
-  | { ok: true; confirmation: "sent" | "failed" }
+  | { ok: true; confirmation: "sent" | "failed"; leadId: string; replay: boolean }
   | { ok: false; reason: "invalid"; errors: LeadErrors }
-  | { ok: false; reason: "rejected" };
+  | { ok: false; reason: "rejected" }
+  | { ok: false; reason: "conflict" }
+  | { ok: false; reason: "unavailable" };
+
+function isValidSubmissionId(value: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value.trim());
+}
 
 export async function submitLead(input: LeadInput): Promise<SubmitLeadResult> {
-  const prepared = prepareLead(input);
-  if (!prepared.ok) return prepared;
-
-  const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.CONTACT_TO_EMAIL;
-  const from = process.env.CONTACT_FROM_EMAIL;
-  const replyTo = process.env.CONTACT_REPLY_TO_EMAIL;
-
-  if (!apiKey || !to || !from || !replyTo) {
-    const missing = [
-      ["RESEND_API_KEY", apiKey],
-      ["CONTACT_TO_EMAIL", to],
-      ["CONTACT_FROM_EMAIL", from],
-      ["CONTACT_REPLY_TO_EMAIL", replyTo],
-    ]
-      .filter((entry): entry is [string, undefined] => !entry[1])
-      .map(([name]) => name);
-    console.error("contact form: missing email configuration", { missing });
+  if (!input.submissionId || !isValidSubmissionId(input.submissionId)) {
     return { ok: false, reason: "rejected" };
   }
 
-  const resend = new Resend(apiKey);
-  const outcome = await dispatchLeadEmails(prepared.lead, { adminTo: to, replyTo }, async (message) => {
-    const { error } = await resend.emails.send({
-      from,
-      to: [message.to],
-      replyTo: message.replyTo,
-      subject: message.subject,
-      html: message.html,
-      text: message.text,
+  const prepared = prepareLead(input);
+  if (!prepared.ok) return prepared;
+
+  const rate = await consumeContactLeadRateLimit({
+    email: prepared.lead.email,
+    digits: prepared.lead.digits,
+  }).catch(() => ({ allowed: true }));
+  if (!rate.allowed) return { ok: false, reason: "rejected" };
+
+  let persisted: Awaited<ReturnType<typeof persistContactLead>>;
+  try {
+    persisted = await persistContactLead({
+      submissionId: input.submissionId.trim(),
+      lead: prepared.lead,
+      objective: input.objective,
+      serviceName: input.serviceName ?? null,
+      sourcePath: input.sourcePath ?? null,
     });
+  } catch (error) {
+    console.error("contact form: persistence failed", {
+      name: error instanceof Error ? error.name : "Error",
+    });
+    return { ok: false, reason: "unavailable" };
+  }
 
-    if (!error) return null;
-    return { name: error.name, statusCode: error.statusCode };
-  });
+  if (!persisted.ok) return { ok: false, reason: "conflict" };
 
-  if (!outcome.ok) return { ok: false, reason: "rejected" };
-  return { ok: true, confirmation: outcome.confirmation };
+  // Notificação é complementar: falha de e-mail não desfaz o contato.
+  let confirmation: "sent" | "failed" = "failed";
+  try {
+    const notify = await processContactLeadNotifications(persisted.leadId, prepared.lead);
+    confirmation = notify.confirmation === "accepted" ? "sent" : "failed";
+  } catch (error) {
+    console.error("contact form: notification processing failed", {
+      name: error instanceof Error ? error.name : "Error",
+    });
+  }
+
+  return {
+    ok: true,
+    confirmation,
+    leadId: persisted.leadId,
+    replay: persisted.replay,
+  };
 }
