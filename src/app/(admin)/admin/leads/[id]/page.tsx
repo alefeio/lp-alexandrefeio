@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/Container";
 import {
   addContactLeadNoteAction,
-  retryContactLeadNotificationsAction,
+  retryContactLeadNotificationAction,
+  setContactLeadTestFlagAction,
   updateContactLeadStatusAction,
 } from "@/lib/contact-leads/actions";
 import { getContactLeadDetail } from "@/lib/contact-leads/admin";
@@ -64,19 +65,38 @@ export default async function AdminLeadDetailPage({ params }: { params: Promise<
 
       <section className="mt-10 border-t border-border pt-8">
         <h2 className="text-xl font-semibold tracking-tight">Notificações</h2>
-        <ul className="mt-4 grid gap-2 text-sm">
+        <ul className="mt-4 grid gap-3 text-sm">
           {lead.notifications.map((row) => (
-            <li key={row.id}>
-              {row.kind}: {row.status}
-              {row.attemptCount > 0 ? ` · ${row.attemptCount} tentativa(s)` : ""}
-              {row.lastError ? ` · ${row.lastError}` : ""}
+            <li key={row.id} className="flex flex-wrap items-center gap-3">
+              <span>
+                {row.kind}: {row.status}
+                {row.attemptCount > 0 ? ` · ${row.attemptCount} tentativa(s)` : ""}
+                {row.lastError ? ` · ${row.lastError}` : ""}
+              </span>
+              {row.status === "FAILED" ? (
+                <form action={retryContactLeadNotificationAction}>
+                  <input type="hidden" name="leadId" value={lead.id} />
+                  <input type="hidden" name="kind" value={row.kind} />
+                  <button className="rounded-lg border border-border px-3 py-1.5 text-xs" type="submit">
+                    Retentar {row.kind}
+                  </button>
+                </form>
+              ) : null}
             </li>
           ))}
         </ul>
-        <form action={retryContactLeadNotificationsAction} className="mt-4">
+        <p className="mt-3 text-xs text-muted">
+          Retentativa só para FAILED. ACCEPTED e UNKNOWN não são reenviados automaticamente.
+        </p>
+      </section>
+
+      <section className="mt-10 border-t border-border pt-8">
+        <h2 className="text-xl font-semibold tracking-tight">Classificação</h2>
+        <form action={setContactLeadTestFlagAction} className="mt-4 flex flex-wrap gap-3">
           <input type="hidden" name="leadId" value={lead.id} />
+          <input type="hidden" name="isTest" value={lead.isTest ? "false" : "true"} />
           <button className="rounded-lg border border-border px-4 py-2 text-sm" type="submit">
-            Retentar notificações
+            {lead.isTest ? "Marcar como comercial" : "Marcar como teste"}
           </button>
         </form>
       </section>

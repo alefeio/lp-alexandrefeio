@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import {
   addContactLeadNote,
   parseContactLeadStatus,
-  retryContactLeadNotifications,
+  retryContactLeadNotification,
+  setContactLeadTestFlag,
   updateContactLeadStatus,
 } from "@/lib/contact-leads/admin";
 import { requireAdmin } from "@/lib/auth/session";
@@ -45,12 +46,33 @@ export async function addContactLeadNoteAction(formData: FormData): Promise<void
   revalidatePath(`/admin/leads/${leadId}`);
 }
 
-export async function retryContactLeadNotificationsAction(formData: FormData): Promise<void> {
+export async function retryContactLeadNotificationAction(formData: FormData): Promise<void> {
   const session = await requireAdmin();
   if (!session) return;
   const leadId = String(formData.get("leadId") ?? "");
-  if (!leadId) return;
-  await retryContactLeadNotifications(leadId);
+  const kindRaw = String(formData.get("kind") ?? "");
+  const kind = kindRaw === "ADMIN" || kindRaw === "CONFIRMATION" ? kindRaw : null;
+  if (!leadId || !kind) return;
+  await retryContactLeadNotification({
+    leadId,
+    kind,
+    actorUserId: session.user.id,
+  });
   revalidatePath(`/admin/leads/${leadId}`);
   revalidatePath("/admin/leads");
+}
+
+export async function setContactLeadTestFlagAction(formData: FormData): Promise<void> {
+  const session = await requireAdmin();
+  if (!session) return;
+  const leadId = String(formData.get("leadId") ?? "");
+  const isTest = String(formData.get("isTest") ?? "") === "true";
+  if (!leadId) return;
+  await setContactLeadTestFlag({
+    leadId,
+    isTest,
+    actorUserId: session.user.id,
+  });
+  revalidatePath("/admin/leads");
+  revalidatePath(`/admin/leads/${leadId}`);
 }

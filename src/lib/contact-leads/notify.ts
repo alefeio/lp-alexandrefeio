@@ -11,41 +11,153 @@ import { sanitizeNotificationError } from "@/lib/contact-leads/fingerprint";
 import type { ContactNotificationKindValue } from "@/lib/contact-leads/types";
 
 export type NotificationAttemptResult = {
-  admin: "accepted" | "failed" | "skipped";
-  confirmation: "accepted" | "failed" | "skipped";
+  admin: "accepted" | "failed" | "skipped" | "unknown";
+  confirmation: "accepted" | "failed" | "skipped" | "unknown";
 };
 
-async function markNotification(
+const MAX_ATTEMPTS = 5;
+const STALE_PROCESSING_MS = 5 * 60 * 1000;
+const SEND_TIMEOUT_MS = 12_000;
+
+type ClaimOutcome = { action: "send"; attemptCount: number } | { action: "skip" };
+
+async function reclaimStaleProcessing(leadId: string, kind: ContactNotificationKindValue): Promise<void> {
+  const prisma = getPrisma();
+  const staleBefore = new Date(Date.now() - STALE_PROCESSING_MS);
+  // Conservador: PROCESSING abandonado vira UNKNOWN (possível aceite sem resposta).
+  await prisma.contactLeadNotification.updateMany({
+    where: {
+      leadId,
+      kind,
+      status: "PROCESSING",
+      lastAttemptAt: { lt: staleBefore },
+    },
+    data: {
+      status: "UNKNOWN",
+      lastError: "stale_processing_marked_unknown",
+    },
+  });
+}
+
+/** Adquire o direito exclusivo de enviar uma tentativa. Incrementa attemptCount uma vez. */
+export async function claimContactNotificationSend(
+  leadId: string,
+  kind: ContactNotificationKindValue,
+  options: { adminRetry?: boolean } = {},
+): Promise<ClaimOutcome> {
+  const prisma = getPrisma();
+  await reclaimStaleProcessing(leadId, kind);
+
+  const current = await prisma.contactLeadNotification.findUnique({
+    where: { leadId_kind: { leadId, kind } },
+  });
+  if (!current) return { action: "skip" };
+  if (current.status === "ACCEPTED") return { action: "skip" };
+  if (current.status === "UNKNOWN") return { action: "skip" };
+  if (current.status === "PROCESSING") return { action: "skip" };
+  if (current.attemptCount >= MAX_ATTEMPTS) return { action: "skip" };
+
+  // Retentativa administrativa: só FAILED (nunca ACCEPTED/UNKNOWN/PROCESSING).
+  // Fluxo automático: PENDING ou FAILED.
+  const retryable =
+    current.status === "FAILED" || (!options.adminRetry && current.status === "PENDING");
+  if (!retryable) return { action: "skip" };
+
+  const claimed = await prisma.contactLeadNotification.updateMany({
+    where: {
+      leadId,
+      kind,
+      status: current.status,
+      attemptCount: current.attemptCount,
+    },
+    data: {
+      status: "PROCESSING",
+      attemptCount: { increment: 1 },
+      lastAttemptAt: new Date(),
+      lastError: null,
+    },
+  });
+
+  if (claimed.count !== 1) return { action: "skip" };
+  return { action: "send", attemptCount: current.attemptCount + 1 };
+}
+
+async function finalizeNotification(
   leadId: string,
   kind: ContactNotificationKindValue,
   update: {
-    status: "PROCESSING" | "ACCEPTED" | "FAILED" | "UNKNOWN";
+    status: "ACCEPTED" | "FAILED" | "UNKNOWN";
     providerMessageId?: string | null;
     lastError?: string | null;
   },
 ) {
   const prisma = getPrisma();
-  await prisma.contactLeadNotification.update({
-    where: { leadId_kind: { leadId, kind } },
+  await prisma.contactLeadNotification.updateMany({
+    where: { leadId, kind, status: "PROCESSING" },
     data: {
       status: update.status,
       providerMessageId: update.providerMessageId === undefined ? undefined : update.providerMessageId,
       lastError: update.lastError === undefined ? undefined : update.lastError,
-      attemptCount: { increment: 1 },
-      lastAttemptAt: new Date(),
     },
   });
 }
 
-export async function processContactLeadNotifications(
+function providerIdempotencyKey(leadId: string, kind: ContactNotificationKindValue, attemptCount: number): string {
+  // Chave estável por tentativa; válida 24h no Resend.
+  return `contact-lead/${leadId}/${kind}/${attemptCount}`.slice(0, 256);
+}
+
+async function sendWithTimeout(
+  resend: Resend,
+  message: OutboundEmail & { from: string },
+  idempotencyKey: string,
+): Promise<{ failure: SendFailure | null; id: string | null; unknown: boolean }> {
+  try {
+    const result = await Promise.race([
+      resend.emails.send(
+        {
+          from: message.from,
+          to: [message.to],
+          replyTo: message.replyTo,
+          subject: message.subject,
+          html: message.html,
+          text: message.text,
+        },
+        { idempotencyKey },
+      ),
+      new Promise<never>((_, reject) => {
+        setTimeout(() => reject(Object.assign(new Error("send_timeout"), { name: "TimeoutError" })), SEND_TIMEOUT_MS);
+      }),
+    ]);
+
+    if (result.error) {
+      return {
+        failure: { name: result.error.name, statusCode: result.error.statusCode },
+        id: null,
+        unknown: false,
+      };
+    }
+    return { failure: null, id: result.data?.id ?? null, unknown: false };
+  } catch (error) {
+    const name = error instanceof Error ? error.name : "Error";
+    // Timeout/perda de resposta: não marcar FAILED (pode ter sido aceito).
+    if (name === "TimeoutError" || name === "AbortError") {
+      return { failure: { name, statusCode: null }, id: null, unknown: true };
+    }
+    return { failure: { name, statusCode: null }, id: null, unknown: false };
+  }
+}
+
+async function processOneKind(
   leadId: string,
+  kind: ContactNotificationKindValue,
   prepared: PreparedLead,
-  options: { force?: boolean } = {},
-): Promise<NotificationAttemptResult> {
-  const prisma = getPrisma();
-  const rows = await prisma.contactLeadNotification.findMany({ where: { leadId } });
-  const adminRow = rows.find((row) => row.kind === "ADMIN");
-  const confirmRow = rows.find((row) => row.kind === "CONFIRMATION");
+  options: { adminRetry?: boolean; onlyKind?: ContactNotificationKindValue },
+): Promise<NotificationAttemptResult["admin"]> {
+  if (options.onlyKind && options.onlyKind !== kind) return "skipped";
+
+  const claim = await claimContactNotificationSend(leadId, kind, { adminRetry: options.adminRetry });
+  if (claim.action === "skip") return "skipped";
 
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.CONTACT_TO_EMAIL;
@@ -61,82 +173,58 @@ export async function processContactLeadNotifications(
         !replyTo ? "CONTACT_REPLY_TO_EMAIL" : null,
       ].filter(Boolean),
     });
-    if (adminRow && (options.force || adminRow.status === "PENDING" || adminRow.status === "FAILED")) {
-      await markNotification(leadId, "ADMIN", {
-        status: "FAILED",
-        lastError: "missing_email_configuration",
-      });
-    }
-    if (confirmRow && (options.force || confirmRow.status === "PENDING" || confirmRow.status === "FAILED")) {
-      await markNotification(leadId, "CONFIRMATION", {
-        status: "FAILED",
-        lastError: "missing_email_configuration",
-      });
-    }
-    return { admin: "failed", confirmation: "failed" };
+    await finalizeNotification(leadId, kind, {
+      status: "FAILED",
+      lastError: "missing_email_configuration",
+    });
+    return "failed";
   }
 
   const resend = new Resend(apiKey);
-  const send = async (message: OutboundEmail): Promise<{ failure: SendFailure | null; id: string | null }> => {
-    try {
-      const { data, error } = await resend.emails.send({
-        from,
-        to: [message.to],
-        replyTo: message.replyTo,
-        subject: message.subject,
-        html: message.html,
-        text: message.text,
-      });
-      if (!error) return { failure: null, id: data?.id ?? null };
-      return { failure: { name: error.name, statusCode: error.statusCode }, id: null };
-    } catch (error) {
-      const name = error instanceof Error ? error.name : "Error";
-      return { failure: { name, statusCode: null }, id: null };
-    }
+  const built = kind === "ADMIN" ? buildLeadEmail(prepared) : buildConfirmationEmail(prepared);
+  const message: OutboundEmail & { from: string } = {
+    ...built,
+    from,
+    to: kind === "ADMIN" ? to : prepared.email,
+    replyTo: kind === "ADMIN" ? prepared.email : replyTo,
   };
 
-  let adminResult: NotificationAttemptResult["admin"] = "skipped";
-  let confirmationResult: NotificationAttemptResult["confirmation"] = "skipped";
+  const sent = await sendWithTimeout(
+    resend,
+    message,
+    providerIdempotencyKey(leadId, kind, claim.attemptCount),
+  );
 
-  if (adminRow && (options.force || adminRow.status === "PENDING" || adminRow.status === "FAILED")) {
-    await markNotification(leadId, "ADMIN", { status: "PROCESSING" });
-    const adminEmail = buildLeadEmail(prepared);
-    const sent = await send({ ...adminEmail, to, replyTo: prepared.email });
-    if (sent.failure) {
-      await markNotification(leadId, "ADMIN", {
-        status: "FAILED",
-        lastError: sanitizeNotificationError(sent.failure),
-      });
-      adminResult = "failed";
-    } else {
-      await markNotification(leadId, "ADMIN", {
-        status: "ACCEPTED",
-        providerMessageId: sent.id,
-        lastError: null,
-      });
-      adminResult = "accepted";
-    }
+  if (sent.unknown) {
+    await finalizeNotification(leadId, kind, {
+      status: "UNKNOWN",
+      lastError: sanitizeNotificationError(sent.failure),
+    });
+    return "unknown";
   }
 
-  if (confirmRow && (options.force || confirmRow.status === "PENDING" || confirmRow.status === "FAILED")) {
-    await markNotification(leadId, "CONFIRMATION", { status: "PROCESSING" });
-    const confirmation = buildConfirmationEmail(prepared);
-    const sent = await send({ ...confirmation, to: prepared.email, replyTo });
-    if (sent.failure) {
-      await markNotification(leadId, "CONFIRMATION", {
-        status: "FAILED",
-        lastError: sanitizeNotificationError(sent.failure),
-      });
-      confirmationResult = "failed";
-    } else {
-      await markNotification(leadId, "CONFIRMATION", {
-        status: "ACCEPTED",
-        providerMessageId: sent.id,
-        lastError: null,
-      });
-      confirmationResult = "accepted";
-    }
+  if (sent.failure) {
+    await finalizeNotification(leadId, kind, {
+      status: "FAILED",
+      lastError: sanitizeNotificationError(sent.failure),
+    });
+    return "failed";
   }
 
-  return { admin: adminResult, confirmation: confirmationResult };
+  await finalizeNotification(leadId, kind, {
+    status: "ACCEPTED",
+    providerMessageId: sent.id,
+    lastError: null,
+  });
+  return "accepted";
+}
+
+export async function processContactLeadNotifications(
+  leadId: string,
+  prepared: PreparedLead,
+  options: { adminRetry?: boolean; onlyKind?: ContactNotificationKindValue } = {},
+): Promise<NotificationAttemptResult> {
+  const admin = await processOneKind(leadId, "ADMIN", prepared, options);
+  const confirmation = await processOneKind(leadId, "CONFIRMATION", prepared, options);
+  return { admin, confirmation };
 }

@@ -1,6 +1,7 @@
 import { getPrisma } from "@/lib/db/prisma";
 import type { PreparedLead } from "@/lib/lead";
 import { contactLeadContentHash, isLikelyTestContact } from "@/lib/contact-leads/fingerprint";
+import { sanitizeContactSourcePath } from "@/lib/contact-leads/source-path";
 
 export type PersistContactLeadInput = {
   submissionId: string;
@@ -46,7 +47,7 @@ export async function persistContactLead(input: PersistContactLeadInput): Promis
           objectiveLabel: input.lead.interest,
           modality,
           serviceName: input.serviceName ?? null,
-          sourcePath: input.sourcePath?.slice(0, 240) ?? null,
+          sourcePath: sanitizeContactSourcePath(input.sourcePath),
           attribution: input.lead.attribution as object,
           isTest: isLikelyTestContact({
             email: input.lead.email,

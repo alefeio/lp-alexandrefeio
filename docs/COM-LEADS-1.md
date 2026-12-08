@@ -66,9 +66,28 @@ Processamento **síncrono na request** após commit (sem depender de background 
 Retentativa administrativa em `/admin/leads/[id]`.
 Sem reenvio indiscriminado de `UNKNOWN`/`ACCEPTED`.
 
+## Notificações (COM-LEADS-1.1)
+
+- Claim atômico `PENDING|FAILED` → `PROCESSING` (incremento único)
+- `ACCEPTED` nunca reenviado; `UNKNOWN` não reenviado automaticamente
+- `PROCESSING` abandonado → `UNKNOWN` (conservador)
+- Idempotency-Key Resend: `contact-lead/{leadId}/{kind}/{attempt}` (24h)
+- Retentativa admin **por kind**, só `FAILED`, com `actorUserId` no histórico
+
+## Investigação histórica (Gate C)
+
+- 7 mensagens examinadas via API
+- 1 formulário comercial admin completo recuperável (delivered 03/12)
+- 1 confirmação ao visitante
+- 5 outras (compra/auth/probe)
+- PII em `private-local/com-leads-resend/` (fora do git)
+- Chave local ≠ comprovação de Production
+
 ## Release (Gate K)
 
 - Migration aditiva `20261208010000_com_leads_1_contact_lead`
+- Lista autorizada: `COM_LEADS_1_AUTHORIZED_MIGRATIONS`
+- Homolog: schema **25/25** up to date
 - Não migrar Production nesta etapa sem autorização
-- Rollback: **não** voltar a versão que descarta contatos; contingência = manter captação ou desabilitar formulário + WhatsApp
+- Rollback: **não** voltar a versão que descarta contatos; contingência = desabilitar formulário + WhatsApp
 - Smoke futuro em Production (autorizado): persistência + Admin + aceite Resend + confirmação humana do e-mail

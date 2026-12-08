@@ -59,6 +59,8 @@ async function main() {
           "commerce-shared-protection.database.test.ts",
           "com-promo-1.database.test.ts",
           "com-leads-1.database.test.ts",
+          "com-leads-1-notify.database.test.ts",
+          "com-leads-1-submit.database.test.ts",
           "ai-idempotency.live.test.ts",
         ])
       : null;

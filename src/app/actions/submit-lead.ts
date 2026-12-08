@@ -3,6 +3,8 @@
 import { persistContactLead } from "@/lib/contact-leads/persist";
 import { processContactLeadNotifications } from "@/lib/contact-leads/notify";
 import { consumeContactLeadRateLimit } from "@/lib/contact-leads/rate-limit";
+import { getPrisma } from "@/lib/db/prisma";
+import { contactLeadContentHash } from "@/lib/contact-leads/fingerprint";
 import { prepareLead, type LeadErrors, type LeadInput } from "@/lib/lead";
 
 export type SubmitLeadResult =
@@ -24,6 +26,28 @@ export async function submitLead(input: LeadInput): Promise<SubmitLeadResult> {
   const prepared = prepareLead(input);
   if (!prepared.ok) return prepared;
 
+  const submissionId = input.submissionId.trim();
+  const contentHash = contactLeadContentHash(prepared.lead);
+
+  // Replay legítimo: não consome rate limit nem bloqueia recuperação após timeout.
+  try {
+    const existing = await getPrisma().contactLead.findUnique({ where: { submissionId } });
+    if (existing) {
+      if (existing.contentHash !== contentHash) return { ok: false, reason: "conflict" };
+      return {
+        ok: true,
+        confirmation: "failed",
+        leadId: existing.id,
+        replay: true,
+      };
+    }
+  } catch (error) {
+    console.error("contact form: lookup failed", {
+      name: error instanceof Error ? error.name : "Error",
+    });
+    return { ok: false, reason: "unavailable" };
+  }
+
   const rate = await consumeContactLeadRateLimit({
     email: prepared.lead.email,
     digits: prepared.lead.digits,
@@ -33,7 +57,7 @@ export async function submitLead(input: LeadInput): Promise<SubmitLeadResult> {
   let persisted: Awaited<ReturnType<typeof persistContactLead>>;
   try {
     persisted = await persistContactLead({
-      submissionId: input.submissionId.trim(),
+      submissionId,
       lead: prepared.lead,
       objective: input.objective,
       serviceName: input.serviceName ?? null,
@@ -49,14 +73,17 @@ export async function submitLead(input: LeadInput): Promise<SubmitLeadResult> {
   if (!persisted.ok) return { ok: false, reason: "conflict" };
 
   // Notificação é complementar: falha de e-mail não desfaz o contato.
+  // Em replay interno de corrida, também não reprocessa conversão no cliente (replay=true).
   let confirmation: "sent" | "failed" = "failed";
-  try {
-    const notify = await processContactLeadNotifications(persisted.leadId, prepared.lead);
-    confirmation = notify.confirmation === "accepted" ? "sent" : "failed";
-  } catch (error) {
-    console.error("contact form: notification processing failed", {
-      name: error instanceof Error ? error.name : "Error",
-    });
+  if (!persisted.replay) {
+    try {
+      const notify = await processContactLeadNotifications(persisted.leadId, prepared.lead);
+      confirmation = notify.confirmation === "accepted" ? "sent" : "failed";
+    } catch (error) {
+      console.error("contact form: notification processing failed", {
+        name: error instanceof Error ? error.name : "Error",
+      });
+    }
   }
 
   return {

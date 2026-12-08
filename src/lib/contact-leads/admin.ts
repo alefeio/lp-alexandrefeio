@@ -166,10 +166,22 @@ export async function addContactLeadNote(input: {
   return { ok: true as const };
 }
 
-export async function retryContactLeadNotifications(leadId: string) {
+export async function retryContactLeadNotification(input: {
+  leadId: string;
+  kind: "ADMIN" | "CONFIRMATION";
+  actorUserId: string;
+}) {
   const prisma = getPrisma();
-  const lead = await prisma.contactLead.findUnique({ where: { id: leadId } });
+  const lead = await prisma.contactLead.findUnique({ where: { id: input.leadId } });
   if (!lead) return { ok: false as const, reason: "missing" as const };
+
+  const row = await prisma.contactLeadNotification.findUnique({
+    where: { leadId_kind: { leadId: input.leadId, kind: input.kind } },
+  });
+  if (!row) return { ok: false as const, reason: "missing" as const };
+  if (row.status === "ACCEPTED") return { ok: false as const, reason: "already_accepted" as const };
+  if (row.status === "UNKNOWN") return { ok: false as const, reason: "unknown_blocked" as const };
+  if (row.status !== "FAILED") return { ok: false as const, reason: "not_retryable" as const };
 
   const prepared: PreparedLead = {
     name: lead.name,
@@ -181,15 +193,49 @@ export async function retryContactLeadNotifications(leadId: string) {
     attribution: (lead.attribution as PreparedLead["attribution"]) ?? {},
   };
 
-  const result = await processContactLeadNotifications(leadId, prepared, { force: true });
+  const result = await processContactLeadNotifications(input.leadId, prepared, {
+    adminRetry: true,
+    onlyKind: input.kind,
+  });
+
   await prisma.contactLeadActivity.create({
     data: {
-      leadId,
+      leadId: input.leadId,
+      actorUserId: input.actorUserId,
       kind: "NOTIFY_RETRY",
-      body: "Retentativa administrativa de notificação.",
+      body: `Retentativa administrativa de ${input.kind} (somente FAILED).`,
     },
   });
+
   return { ok: true as const, result };
+}
+
+export async function setContactLeadTestFlag(input: {
+  leadId: string;
+  isTest: boolean;
+  actorUserId: string;
+}) {
+  const prisma = getPrisma();
+  const current = await prisma.contactLead.findUnique({ where: { id: input.leadId } });
+  if (!current) return { ok: false as const, reason: "missing" as const };
+  if (current.isTest === input.isTest) return { ok: true as const, unchanged: true as const };
+
+  await prisma.$transaction([
+    prisma.contactLead.update({
+      where: { id: input.leadId },
+      data: { isTest: input.isTest },
+    }),
+    prisma.contactLeadActivity.create({
+      data: {
+        leadId: input.leadId,
+        actorUserId: input.actorUserId,
+        kind: "TEST_FLAG",
+        body: input.isTest ? "Marcado como contato de teste." : "Removido da classificação de teste.",
+      },
+    }),
+  ]);
+
+  return { ok: true as const, unchanged: false as const };
 }
 
 export async function countNewContactLeads(): Promise<number> {
