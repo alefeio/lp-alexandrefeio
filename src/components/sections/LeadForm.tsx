@@ -95,6 +95,7 @@ function LeadFormFields({
   const started = useRef(false);
   const sending = useRef(false);
   const startedAt = useRef(0);
+  const submissionId = useRef("");
   const [values, setValues] = useState<FormValues>({
     ...EMPTY_VALUES,
     objective: resolvedObjective,
@@ -106,6 +107,12 @@ function LeadFormFields({
 
   useEffect(() => {
     startedAt.current = Date.now();
+    if (!submissionId.current) {
+      submissionId.current =
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `legacy-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
+    }
   }, []);
 
   useEffect(() => {
@@ -147,11 +154,17 @@ function LeadFormFields({
     }
 
     const extra = String(new FormData(event.currentTarget).get("contact_extra") ?? "");
-    const submissionId = crypto.randomUUID();
     const attribution = readStoredAttribution(sessionStorage.getItem(ATTRIBUTION_STORAGE_KEY));
     // Modalidade escolhida no formulário tem prioridade sobre o serviço da página.
     const serviceName =
       objectiveToServiceName(values.objective) ?? toServiceAnalyticsName(selectedService?.id) ?? undefined;
+
+    if (!submissionId.current) {
+      submissionId.current =
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `legacy-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
+    }
 
     sending.current = true;
     setLoading(true);
@@ -167,26 +180,33 @@ function LeadFormFields({
         ...values,
         extra,
         startedAt: startedAt.current,
+        submissionId: submissionId.current,
+        sourcePath: typeof window !== "undefined" ? `${window.location.pathname}${window.location.search}` : undefined,
+        serviceName,
         attribution,
       });
 
       if (result.ok) {
-        trackGenerateLeadOnce(submissionId, {
-          ...(serviceName ? { service_name: serviceName } : {}),
-          ...(attribution.utm_source || attribution.lead_source
-            ? { lead_source: attribution.utm_source ?? attribution.lead_source }
-            : {}),
-          ...(attribution.utm_medium || attribution.lead_medium
-            ? { lead_medium: attribution.utm_medium ?? attribution.lead_medium }
-            : {}),
-          ...(attribution.utm_campaign ? { lead_campaign: attribution.utm_campaign } : {}),
-        });
+        // generate_lead só após persistência confirmada; replays não duplicam conversão.
+        if (!result.replay) {
+          trackGenerateLeadOnce(submissionId.current, {
+            ...(serviceName ? { service_name: serviceName } : {}),
+            ...(attribution.utm_source || attribution.lead_source
+              ? { lead_source: attribution.utm_source ?? attribution.lead_source }
+              : {}),
+            ...(attribution.utm_medium || attribution.lead_medium
+              ? { lead_medium: attribution.utm_medium ?? attribution.lead_medium }
+              : {}),
+            ...(attribution.utm_campaign ? { lead_campaign: attribution.utm_campaign } : {}),
+          });
+        }
 
         sessionStorage.setItem(
           THANK_YOU_STORAGE_KEY,
           JSON.stringify({
             firstName: firstName(values.name),
             confirmationSent: result.confirmation === "sent",
+            persisted: true,
           }),
         );
 
@@ -360,7 +380,7 @@ function LeadFormFields({
 
       {status === "error" ? (
         <p className="mt-5 text-sm text-danger" role="alert">
-          Não foi possível enviar agora. Tente novamente ou{" "}
+          Não foi possível registrar o contato agora. Seus dados neste formulário foram preservados — tente novamente ou{" "}
           {whatsappHref ? (
             <a href={whatsappHref} className="font-medium underline underline-offset-4" target="_blank" rel="noopener noreferrer">
               fale comigo pelo WhatsApp

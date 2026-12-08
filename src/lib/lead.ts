@@ -22,6 +22,10 @@ export interface LeadInput {
   objective: string;
   extra: string;
   startedAt: number;
+  /** Chave estável da submissão — obrigatória para idempotência server-side. */
+  submissionId: string;
+  sourcePath?: string;
+  serviceName?: string;
   attribution?: AttributionInput;
 }
 

@@ -5,6 +5,7 @@ import { PlatformShell } from "@/components/analytics/PlatformShell";
 import { SignOutButton } from "@/components/auth/AuthForms";
 import { Container } from "@/components/ui/Container";
 import { Wordmark } from "@/components/ui/Wordmark";
+import { countNewContactLeads } from "@/lib/contact-leads/admin";
 import { requireAdmin } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const session = await requireAdmin();
+  const newLeads = session ? await countNewContactLeads().catch(() => 0) : 0;
 
   if (!session) {
     return (
@@ -49,6 +51,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             <Link href="/admin/ia">IA</Link>
             <Link href="/admin/usuarios">Usuários</Link>
             <Link href="/admin/compras">Compras</Link>
+            <Link href="/admin/leads">
+              Oportunidades{newLeads > 0 ? ` (${newLeads})` : ""}
+            </Link>
             <Link href="/admin/precos">Preços</Link>
             <Link href="/admin/cursos">Cursos</Link>
             <Link href="/admin/blog">Blog</Link>
