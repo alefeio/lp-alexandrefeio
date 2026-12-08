@@ -111,10 +111,13 @@ test("eventos estratégicos incluem entrada J2-A, escolhas de caminho e deixam a
   assert.match(catalog, /event="course_catalog_path_click"/);
   assert.match(catalog, /course_slug: link\.slug, scenario: hint\.id/);
   assert.match(catalog, /event="course_catalog_view"/);
-  const home = readFileSync("src/components/home/ConnectedCourses.tsx", "utf8");
-  assert.match(home, /event="home_course_path_click"/);
-  assert.match(home, /scenario: pathScenario/);
-  assert.equal(home.includes("course_catalog_path_click"), false);
+  const homePath = readFileSync("src/components/home/HomeModalities.tsx", "utf8");
+  const showcase = readFileSync("src/components/home/ConnectedCourses.tsx", "utf8");
+  assert.match(homePath, /home_course_path_click/);
+  assert.match(homePath, /scenario: item\.id/);
+  assert.match(showcase, /course_cta_click/);
+  assert.match(showcase, /vitrine_comecar_gratuitamente/);
+  assert.equal(showcase.includes("course_catalog_path_click"), false);
 });
 
 test("identidade pseudônima só nasce quando a função é chamada, reutiliza, rotaciona e limpa", () => {
@@ -658,7 +661,7 @@ test("modelo, migration e privacidade não guardam IP, agente nem metadata livre
   const analytics = readFileSync("src/lib/analytics.ts", "utf8");
   assert.equal(analytics.includes("await persistJourneyEvent"), false);
   const emitted = {
-    home_course_path_click: "src/components/home/ConnectedCourses.tsx",
+    home_course_path_click: "src/components/home/HomeModalities.tsx",
     course_catalog_path_click: "src/components/course/CourseCatalog.tsx",
     course_catalog_click: "src/components/course/CourseCatalog.tsx",
     course_view: "src/components/course/CourseSales.tsx",

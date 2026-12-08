@@ -106,13 +106,24 @@ export function CoursePurchasePanel({
                 type="COURSE"
                 label={courseOfferCtaLabel("Comprar curso completo", offer)}
                 lessonIds={paidLessonIds}
+                className="mt-6"
+                analyticsEvent="course_cta_click"
+                analyticsPayload={{
+                  course_slug: courseSlug,
+                  cta_name: "painel_comprar_curso",
+                  cta_location: "course_purchase_panel",
+                }}
               />
             ) : firstFreeHref ? (
               <AcquisitionLink
                 className={buttonClass("primary")}
                 href={firstFreeHref}
                 event="course_free_start"
-                payload={{ course_slug: courseSlug, cta_name: "comecar_gratis_bloco" }}
+                payload={{
+                  course_slug: courseSlug,
+                  cta_name: "painel_comecar_gratuitamente",
+                  cta_location: "course_purchase_panel",
+                }}
               >
                 Começar gratuitamente
               </AcquisitionLink>

@@ -47,7 +47,7 @@ test("a home mostra o sistema, as duas formações e as aulas gratuitas do catá
 
   assert.match(html, /Aprenda a transformar cliques em oportunidades/);
   assert.match(html, /Alexandre Feio/);
-  assert.match(html, /#formacoes/);
+  assert.match(html, /id="formacoes"/);
   assert.match(html, /id="aulas-gratuitas"/);
   assert.match(html, /\/aulas\/como-funciona-o-trafego-pago/);
   assert.match(html, /\/aulas\/site-ajuda-a-vender/);
@@ -58,13 +58,13 @@ test("a home mostra o sistema, as duas formações e as aulas gratuitas do catá
   assert.match(html, new RegExp(`/cursos/${TRAFFIC_COURSE_SLUG}`));
   assert.match(html, new RegExp(`/cursos/${SITES_COURSE_SLUG}`));
   assert.match(html, /Conhecer Tráfego Pago/);
-  assert.match(html, /Conhecer Sites que Convertem/);
+  assert.match(html, /Sites que Convertem/);
+  assert.match(html, /Conhecer o curso/);
   assert.match(html, /Você sai com algo pronto para usar/);
   assert.match(html, /Diagnóstico da campanha/);
   assert.match(html, /Landing page publicada/);
-  assert.match(html, /Comece grátis e descubra seu próximo passo/);
-  assert.match(html, /Começar Tráfego Pago/);
-  assert.match(html, /Começar Sites que Convertem/);
+  assert.equal(html.includes("Comece grátis e descubra seu próximo passo"), false);
+  assert.match(html, /Começar gratuitamente/);
   assert.match(html, /APRENDER/);
   assert.match(html, /DELEGAR/);
   assert.match(html, /Aplicar com orientação/);
@@ -78,8 +78,7 @@ test("a home mostra o sistema, as duas formações e as aulas gratuitas do catá
   assert.equal(html.includes("Duas formações práticas. Um sistema aplicado ao seu negócio."), false);
   assert.ok(html.indexOf("Aprenda a transformar cliques") < html.indexOf("Continuar de onde parei"));
   assert.ok(html.indexOf("Continuar de onde parei") < html.indexOf("Escolha o resultado que precisa agora"));
-  assert.ok(html.indexOf("Escolha o resultado") < html.indexOf("Comece grátis"));
-  assert.ok(html.indexOf("Comece grátis") < html.indexOf("Aprender, aplicar com orientação"));
+  assert.ok(html.indexOf("Escolha o resultado") < html.indexOf("Aprender, aplicar com orientação"));
   assert.ok(html.indexOf("Aprender, aplicar com orientação") < html.indexOf("Você sai com algo pronto"));
   assert.equal(html.includes("Aprenda a atrair e converter mais clientes"), false);
 });
@@ -87,6 +86,7 @@ test("a home mostra o sistema, as duas formações e as aulas gratuitas do catá
 test("curso fora do catálogo não gera link", () => {
   const html = home([card(TRAFFIC_COURSE_SLUG, "Tráfego Pago na Prática para Pequenos Negócios", freeLessons(TRAFFIC_COURSE_SLUG))]);
   assert.match(html, /Conhecer Tráfego Pago/);
+  assert.match(html, /Conhecer o curso/);
   assert.equal(html.includes("Conhecer Sites que Convertem"), false);
   assert.equal(html.includes(`/cursos/${SITES_COURSE_SLUG}`), false);
   assert.equal(html.includes("Continuar de onde parei"), false);
@@ -97,10 +97,12 @@ test("a home não copia as 24 experiências e o caminho não leva dado privado",
     .filter((name) => name.endsWith(".tsx"))
     .map((name) => readFileSync(`src/components/home/${name}`, "utf8"))
     .join("\n");
-  assert.match(source, /courseExperience\(/);
+  assert.match(source, /course-experience/);
+  assert.equal(source.includes("FreeCourseJourney"), false);
   assert.match(readFileSync("src/components/home/HomeResults.tsx", "utf8"), /SitesPageVisual/);
   assert.match(readFileSync("src/components/home/ConnectedCourses.tsx", "utf8"), /href="\/cursos"/);
-  assert.match(readFileSync("src/components/home/ConnectedCourses.tsx", "utf8"), /home_course_path_click/);
+  assert.match(readFileSync("src/components/home/ConnectedCourses.tsx", "utf8"), /vitrine_comecar_gratuitamente/);
+  assert.match(readFileSync("src/components/home/HomeModalities.tsx", "utf8"), /home_course_path_click/);
   assert.equal(source.includes("Como avaliar objetivo, oferta, público, destino, mensuração e operação antes de investir."), false);
   assert.equal(source.includes("courses[0]"), false);
   assert.equal(source.includes("courses[1]"), false);

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { ConnectedCourses } from "@/components/home/ConnectedCourses";
-import { FreeCourseJourney } from "@/components/home/FreeCourseJourney";
 import { HomeAbout } from "@/components/home/HomeAbout";
 import { HomeModalities } from "@/components/home/HomeModalities";
 import { HomeRecentArticles } from "@/components/home/HomeRecentArticles";
@@ -23,7 +22,6 @@ export function CourseHome({
       <ImmersiveHomeHero />
       {continuation}
       <ConnectedCourses courses={courses} />
-      <FreeCourseJourney courses={courses} />
       <HomeModalities />
       <HomeResults courses={courses} />
       <section id="empresas" className="scroll-mt-24 border-t border-border py-16">

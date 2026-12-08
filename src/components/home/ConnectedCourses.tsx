@@ -9,100 +9,115 @@ import { TRAFFIC_COURSE_SLUG } from "@/lib/learning/course-experience";
 import { SITES_COURSE_SLUG } from "@/lib/learning/sites-course";
 import type { CourseCatalogCard } from "@/lib/learning/course-catalog";
 
-function CoursePanel({
-  course,
-  title,
-  promise,
-  cta,
-  ctaName,
-  pathScenario,
-  coverSrc,
-  coverAlt,
-}: {
-  course: CourseCatalogCard;
-  title: string;
-  promise: string;
-  cta: string;
-  ctaName: string;
-  pathScenario: string;
-  coverSrc: string;
-  coverAlt: string;
-}) {
+const order = [TRAFFIC_COURSE_SLUG, SITES_COURSE_SLUG] as const;
+
+const showcase: Record<
+  (typeof order)[number],
+  {
+    title: string;
+    promise: string;
+    conhecerCtaName: string;
+    coverSrc: string;
+    coverAlt: string;
+  }
+> = {
+  [TRAFFIC_COURSE_SLUG]: {
+    title: "Tráfego Pago na Prática",
+    promise: publicHomeCopy.trafficPromise,
+    conhecerCtaName: "vitrine_conhecer_trafego",
+    coverSrc: "/media/editorial/cover-trafego.jpg",
+    coverAlt: "Notebook com painéis de campanha de tráfego pago sobre mesa de madeira",
+  },
+  [SITES_COURSE_SLUG]: {
+    title: "Sites que Convertem",
+    promise: publicHomeCopy.sitesPromise,
+    conhecerCtaName: "vitrine_conhecer_sites",
+    coverSrc: "/media/editorial/cover-sites.jpg",
+    coverAlt: "Monitor com estrutura de landing page e materiais de planejamento",
+  },
+};
+
+function CoursePanel({ course }: { course: CourseCatalogCard }) {
+  const meta = showcase[course.slug as (typeof order)[number]];
+  if (!meta) return null;
+
+  const firstFree = course.freeLessons[0];
+  const continuing = course.ctaLabel === "Continuar curso";
+  const conhecerHref = continuing ? "/app/aprendizado" : course.href;
+  const conhecerLabel = continuing ? "Continuar curso" : "Conhecer o curso";
+  const conhecerEvent = continuing ? ("course_cta_click" as const) : ("course_cta_click" as const);
+  const conhecerCtaName = continuing ? "vitrine_continuar_curso" : meta.conhecerCtaName;
+
   return (
     <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface">
       <div className="relative aspect-[16/10] overflow-hidden bg-ink/5">
-        <Image src={coverSrc} alt={coverAlt} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+        <Image src={meta.coverSrc} alt={meta.coverAlt} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
       </div>
       <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
-        <p className="mt-2 text-base leading-snug">{promise}</p>
+        <h3 className="text-xl font-semibold tracking-tight">{meta.title}</h3>
+        <p className="mt-2 text-base leading-snug">{meta.promise}</p>
         <p className="mt-4 text-sm text-muted">
-          {course.freeLessonCount} aulas grátis · {course.lessonCount} aulas · {course.moduleCount} módulos
+          {course.freeLessonCount > 0 ? `${course.freeLessonCount} aulas grátis · ` : null}
+          {course.lessonCount} aulas · {course.moduleCount} módulos
         </p>
-        {course.offer ? (
-          <p className="mt-3 text-sm text-muted">
-            Formação completa · <CourseOfferPrice offer={course.offer} size="sm" />
+        {course.progress ? (
+          <p className="mt-2 text-sm text-muted">
+            {course.progress.label}: {course.progress.detail}
           </p>
         ) : null}
-        <p className="mt-6">
+        {course.offer ? (
+          <p className="mt-3 text-sm text-muted">
+            Formação completa · <CourseOfferPrice offer={course.offer} size="sm" showSavings />
+          </p>
+        ) : null}
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <AcquisitionLink
             className={buttonClass("primary", "w-full sm:w-auto")}
-            href={course.href}
-            event="course_cta_click"
-            payload={{ course_slug: course.slug, cta_name: ctaName }}
+            href={conhecerHref}
+            event={conhecerEvent}
+            payload={{ course_slug: course.slug, cta_name: conhecerCtaName, cta_location: "home_vitrine" }}
           >
-            {cta}
+            {conhecerLabel}
           </AcquisitionLink>
-        </p>
-        <p className="mt-3">
-          <AcquisitionLink
-            className="text-sm font-medium underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cta"
-            href={course.href}
-            event="home_course_path_click"
-            payload={{ course_slug: course.slug, scenario: pathScenario }}
-          >
-            Começar por este resultado
-          </AcquisitionLink>
-        </p>
+          {firstFree ? (
+            <AcquisitionLink
+              className={buttonClass("secondary", "w-full sm:w-auto")}
+              href={`/aulas/${firstFree.slug}`}
+              event="course_free_start"
+              payload={{
+                course_slug: course.slug,
+                lesson_slug: firstFree.slug,
+                cta_name: "vitrine_comecar_gratuitamente",
+                cta_location: "home_vitrine",
+              }}
+            >
+              Começar gratuitamente
+            </AcquisitionLink>
+          ) : null}
+        </div>
       </div>
     </article>
   );
 }
 
 export function ConnectedCourses({ courses }: { courses: CourseCatalogCard[] }) {
-  const traffic = courses.find((course) => course.slug === TRAFFIC_COURSE_SLUG);
-  const sites = courses.find((course) => course.slug === SITES_COURSE_SLUG);
-  if (!traffic && !sites) return null;
+  const columns = order.flatMap((slug) => {
+    const course = courses.find((item) => item.slug === slug);
+    return course ? [course] : [];
+  });
+  if (columns.length === 0) return null;
 
   return (
-    <section id="formacoes" className="scroll-mt-24 border-t border-border py-20 lg:py-24">
+    <section className="relative scroll-mt-24 border-t border-border py-20 lg:py-24">
+      {/* Âncoras preservadas: #formacoes e #aulas-gratuitas apontam para a mesma vitrine. */}
+      <div id="formacoes" className="pointer-events-none absolute -top-24 h-1 w-1" aria-hidden />
+      <div id="aulas-gratuitas" className="pointer-events-none absolute -top-24 h-1 w-1" aria-hidden />
       <Container>
         <h2 className="max-w-2xl text-2xl font-semibold tracking-tight sm:text-3xl">{publicHomeCopy.formationsTitle}</h2>
         <div className="mt-8 grid items-stretch gap-6 lg:grid-cols-2 lg:gap-8">
-          {traffic ? (
-            <CoursePanel
-              course={traffic}
-              title="Tráfego Pago na Prática"
-              promise={publicHomeCopy.trafficPromise}
-              cta="Conhecer Tráfego Pago"
-              ctaName="conhecer_trafego"
-              pathScenario="atrair"
-              coverSrc="/media/editorial/cover-trafego.jpg"
-              coverAlt="Notebook com painéis de campanha de tráfego pago sobre mesa de madeira"
-            />
-          ) : null}
-          {sites ? (
-            <CoursePanel
-              course={sites}
-              title="Sites que Convertem"
-              promise={publicHomeCopy.sitesPromise}
-              cta="Conhecer Sites que Convertem"
-              ctaName="conhecer_sites"
-              pathScenario="pagina"
-              coverSrc="/media/editorial/cover-sites.jpg"
-              coverAlt="Monitor com estrutura de landing page e materiais de planejamento"
-            />
-          ) : null}
+          {columns.map((course) => (
+            <CoursePanel key={course.id} course={course} />
+          ))}
         </div>
         <p className="mt-8">
           <TrackedLink

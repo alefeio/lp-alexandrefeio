@@ -19,6 +19,7 @@ const ALLOWED_KEYS = [
   "course_slug",
   "lesson_slug",
   "cta_name",
+  "cta_location",
   "source_course_slug",
   "target_course_slug",
   "scenario",
@@ -30,6 +31,7 @@ export type AcquisitionPayload = {
   course_slug?: string;
   lesson_slug?: string;
   cta_name?: string;
+  cta_location?: string;
   source_course_slug?: string;
   target_course_slug?: string;
   scenario?: string;

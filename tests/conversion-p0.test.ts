@@ -65,15 +65,14 @@ test("tráfego coloca a experiência gratuita antes da formação e Sites preser
   assert.match(traffic, /3 aulas gratuitas/);
   assert.match(traffic, /sem cartão/);
   assert.match(traffic, /sem cadastro para começar/);
-  assert.match(traffic, /Começar a 1ª aula grátis/);
+  assert.match(traffic, /Começar gratuitamente/);
   assert.match(traffic, new RegExp(`href="/aulas/${LESSON_01_SLUG}"`));
-  assert.match(traffic, /href="#aulas-gratuitas"/);
-  assert.match(traffic, /Ver as 3 aulas gratuitas/);
+  assert.match(traffic, /id="aulas-gratuitas"/);
   assert.match(hero, /event="course_free_start"/);
-  assert.match(hero, /event="course_cta_click"/);
-  assert.match(hero, /primaryCtaName/);
-  assert.match(hero, /secondaryCtaName/);
-  assert.match(hero, /comecar_primeira_aula|primaryCtaName/);
+  assert.match(hero, /hero_comecar_gratuitamente/);
+  assert.match(hero, /hero_comprar_curso/);
+  assert.match(hero, /AddToCartButton/);
+  assert.match(hero, /analyticsEvent="course_cta_click"/);
 
   const heroAt = position(traffic, "Planeje campanhas, leia os números e saiba o que melhorar");
   const resultsAt = position(traffic, "O que fica pronto");
@@ -100,7 +99,6 @@ test("tráfego coloca a experiência gratuita antes da formação e Sites preser
   assert.match(traffic, /CSV ou XLSX/);
 
   assert.match(sites, /Começar gratuitamente/);
-  assert.match(sites, /Ver programa completo/);
   assert.match(sites, /Experimente com o seu próprio negócio/);
   assert.match(sites, /Construa e publique uma landing page para o seu negócio/);
   assert.equal(sites.includes("sem cartão"), false);
