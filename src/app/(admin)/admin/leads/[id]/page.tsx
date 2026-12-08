@@ -66,27 +66,35 @@ export default async function AdminLeadDetailPage({ params }: { params: Promise<
       <section className="mt-10 border-t border-border pt-8">
         <h2 className="text-xl font-semibold tracking-tight">Notificações</h2>
         <ul className="mt-4 grid gap-3 text-sm">
-          {lead.notifications.map((row) => (
-            <li key={row.id} className="flex flex-wrap items-center gap-3">
-              <span>
-                {row.kind}: {row.status}
-                {row.attemptCount > 0 ? ` · ${row.attemptCount} tentativa(s)` : ""}
-                {row.lastError ? ` · ${row.lastError}` : ""}
-              </span>
-              {row.status === "FAILED" ? (
-                <form action={retryContactLeadNotificationAction}>
-                  <input type="hidden" name="leadId" value={lead.id} />
-                  <input type="hidden" name="kind" value={row.kind} />
-                  <button className="rounded-lg border border-border px-3 py-1.5 text-xs" type="submit">
-                    Retentar {row.kind}
-                  </button>
-                </form>
-              ) : null}
-            </li>
-          ))}
+          {lead.notifications.map((row) => {
+            const simulated =
+              Boolean(row.providerMessageId?.startsWith("mock:")) ||
+              Boolean(row.lastError?.startsWith("mock_transport_")) ||
+              row.lastError === "email_transport_disabled";
+            return (
+              <li key={row.id} className="flex flex-wrap items-center gap-3">
+                <span>
+                  {row.kind}: {row.status}
+                  {row.attemptCount > 0 ? ` · ${row.attemptCount} tentativa(s)` : ""}
+                  {row.lastError ? ` · ${row.lastError}` : ""}
+                  {simulated ? " · sem entrega real" : ""}
+                </span>
+                {row.status === "FAILED" ? (
+                  <form action={retryContactLeadNotificationAction}>
+                    <input type="hidden" name="leadId" value={lead.id} />
+                    <input type="hidden" name="kind" value={row.kind} />
+                    <button className="rounded-lg border border-border px-3 py-1.5 text-xs" type="submit">
+                      Retentar {row.kind}
+                    </button>
+                  </form>
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
         <p className="mt-3 text-xs text-muted">
-          Retentativa só para FAILED. ACCEPTED e UNKNOWN não são reenviados automaticamente.
+          Retentativa só para FAILED. ACCEPTED e UNKNOWN não são reenviados automaticamente. Simulações e
+          transporte desabilitado não são entregas reais.
         </p>
       </section>
 

@@ -74,6 +74,21 @@ Sem reenvio indiscriminado de `UNKNOWN`/`ACCEPTED`.
 - Idempotency-Key Resend: `contact-lead/{leadId}/{kind}/{attempt}` (24h)
 - Retentativa admin **por kind**, só `FAILED`, com `actorUserId` no histórico
 
+## Transporte de e-mail (COM-LEADS-1.2)
+
+Variável: `CONTACT_EMAIL_TRANSPORT` = `resend` | `disabled` | `mock`.
+
+| Ambiente | Ausente | Inválida | Com chave Resend presente |
+| --- | --- | --- | --- |
+| Production (`DATABASE_ENV`/`VERCEL_ENV=production`) | `resend` (compatível) | `disabled` (fail-safe) | Só envia se modo `resend` |
+| Local / QA / CI | `disabled` | `disabled` | **Não** envia se `disabled`/`mock` |
+
+- `disabled`: não instancia nem chama o provedor; grava `FAILED` / `email_transport_disabled`.
+- `mock`: resultados determinísticos via `CONTACT_EMAIL_MOCK_RESULT` (`accepted`|`failed`|`unknown`); IDs com prefixo `mock:`; `lastError` `mock_transport_*`.
+- Persistência do lead **nunca** depende do transporte.
+- Homolog local: `npm run com-leads:uat:prep` + `npm run com-leads:uat:start` (porta 3011, commerce_qa, transporte `disabled`).
+- Causa histórica UAT: `next start` carregou `RESEND_*`/`CONTACT_*` de `.env.local`; apagar vars só no script de prep **não** isolava o processo Next.
+
 ## Investigação histórica (Gate C)
 
 - 7 mensagens examinadas via API

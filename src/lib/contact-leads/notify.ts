@@ -7,6 +7,13 @@ import {
   type PreparedLead,
   type SendFailure,
 } from "@/lib/lead";
+import {
+  buildMockProviderMessageId,
+  getContactLeadResendFactoryForTests,
+  resolveContactEmailMockOutcome,
+  resolveContactEmailTransport,
+  type ContactLeadResendClient,
+} from "@/lib/contact-leads/email-transport";
 import { sanitizeNotificationError } from "@/lib/contact-leads/fingerprint";
 import type { ContactNotificationKindValue } from "@/lib/contact-leads/types";
 
@@ -108,7 +115,7 @@ function providerIdempotencyKey(leadId: string, kind: ContactNotificationKindVal
 }
 
 async function sendWithTimeout(
-  resend: Resend,
+  resend: ContactLeadResendClient,
   message: OutboundEmail & { from: string },
   idempotencyKey: string,
 ): Promise<{ failure: SendFailure | null; id: string | null; unknown: boolean }> {
@@ -159,6 +166,56 @@ async function processOneKind(
   const claim = await claimContactNotificationSend(leadId, kind, { adminRetry: options.adminRetry });
   if (claim.action === "skip") return "skipped";
 
+  const transport = resolveContactEmailTransport();
+
+  if (transport.mode === "disabled") {
+    console.info("contact form: email transport disabled", {
+      leadId,
+      kind,
+      source: transport.source,
+      reason: transport.reason,
+    });
+    await finalizeNotification(leadId, kind, {
+      status: "FAILED",
+      lastError: "email_transport_disabled",
+      providerMessageId: null,
+    });
+    return "failed";
+  }
+
+  if (transport.mode === "mock") {
+    const outcome = resolveContactEmailMockOutcome();
+    console.info("contact form: email transport mock", {
+      leadId,
+      kind,
+      outcome,
+      attempt: claim.attemptCount,
+    });
+    if (outcome === "unknown") {
+      await finalizeNotification(leadId, kind, {
+        status: "UNKNOWN",
+        lastError: "mock_transport_unknown",
+        providerMessageId: null,
+      });
+      return "unknown";
+    }
+    if (outcome === "failed") {
+      await finalizeNotification(leadId, kind, {
+        status: "FAILED",
+        lastError: "mock_transport_failed",
+        providerMessageId: null,
+      });
+      return "failed";
+    }
+    await finalizeNotification(leadId, kind, {
+      status: "ACCEPTED",
+      providerMessageId: buildMockProviderMessageId(leadId, kind, claim.attemptCount),
+      lastError: "mock_transport_accepted",
+    });
+    return "accepted";
+  }
+
+  // mode === "resend" — única via que instancia/chama o provedor real.
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.CONTACT_TO_EMAIL;
   const from = process.env.CONTACT_FROM_EMAIL;
@@ -180,7 +237,10 @@ async function processOneKind(
     return "failed";
   }
 
-  const resend = new Resend(apiKey);
+  const factory = getContactLeadResendFactoryForTests();
+  const resend: ContactLeadResendClient = factory
+    ? factory(apiKey)
+    : (new Resend(apiKey) as unknown as ContactLeadResendClient);
   const built = kind === "ADMIN" ? buildLeadEmail(prepared) : buildConfirmationEmail(prepared);
   const message: OutboundEmail & { from: string } = {
     ...built,

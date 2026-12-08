@@ -18,6 +18,7 @@ test("notify usa claim atômico e não force ACCEPTED", () => {
   assert.match(notify, /claimContactNotificationSend/);
   assert.match(notify, /idempotencyKey/);
   assert.match(notify, /stale_processing_marked_unknown/);
+  assert.match(notify, /resolveContactEmailTransport/);
   assert.equal(notify.includes("force: true"), false);
   assert.equal(admin.includes("force: true"), false);
   assert.match(admin, /adminRetry: true/);

@@ -61,6 +61,7 @@ async function main() {
           "com-leads-1.database.test.ts",
           "com-leads-1-notify.database.test.ts",
           "com-leads-1-submit.database.test.ts",
+          "com-leads-1-2-transport.database.test.ts",
           "ai-idempotency.live.test.ts",
         ])
       : null;
