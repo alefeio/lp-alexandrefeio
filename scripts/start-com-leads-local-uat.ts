@@ -7,6 +7,7 @@
  */
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { config as loadEnv } from "dotenv";
 import {
   assertIsolatedCommerceLiveConnection,
@@ -91,16 +92,18 @@ async function main() {
     ),
   );
 
-  const child = spawn(
-    process.platform === "win32" ? "npx.cmd" : "npx",
-    ["next", "start", "-p", PORT, "-H", HOST],
-    {
-      stdio: "inherit",
-      shell: false,
-      env: { ...process.env },
-      cwd: process.cwd(),
-    },
-  );
+  const nextBin = join(process.cwd(), "node_modules", "next", "dist", "bin", "next");
+  if (!existsSync(nextBin)) {
+    console.error(JSON.stringify({ ok: false, error: "missing_next_bin", nextBin }));
+    process.exit(2);
+  }
+
+  const child = spawn(process.execPath, [nextBin, "start", "-p", PORT, "-H", HOST], {
+    stdio: "inherit",
+    shell: false,
+    env: { ...process.env },
+    cwd: process.cwd(),
+  });
 
   child.on("exit", (code, signal) => {
     if (signal) process.exit(1);
