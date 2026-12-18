@@ -4,7 +4,7 @@ export function personAuthor() {
   return {
     "@type": "Person",
     name: siteConfig.name,
-    url: `${siteConfig.url}/#sobre`,
+    url: `${siteConfig.url}/sobre`,
   };
 }
 

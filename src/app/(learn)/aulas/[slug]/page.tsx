@@ -290,7 +290,7 @@ async function FullLesson({
       />
       <Container className="max-w-6xl px-5 pb-10 sm:px-8">
         <p className="text-sm text-muted">
-          Conteúdo por <Link className="underline underline-offset-4" href="/#sobre">Alexandre Feio</Link>.
+          Conteúdo por <Link className="underline underline-offset-4" href="/sobre">Alexandre Feio</Link>.
         </p>
       </Container>
     </>
@@ -368,7 +368,7 @@ function LessonChrome({
       <p className="mt-4 text-base leading-relaxed">{lesson.summary}</p>
       <p className="mt-3 text-sm text-muted">{lesson.estimatedMinutes ? `${lesson.estimatedMinutes} min` : "Leitura"}</p>
       <p className="mt-6 text-sm text-muted">
-        Conteúdo por <Link className="underline underline-offset-4" href="/#sobre">Alexandre Feio</Link>.
+        Conteúdo por <Link className="underline underline-offset-4" href="/sobre">Alexandre Feio</Link>.
       </p>
     </>
   );

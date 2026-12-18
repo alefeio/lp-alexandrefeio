@@ -1,0 +1,52 @@
+/* O mesmo conteúdo da página vira um currículo, sem menu, formulário ou banner de cookies. */
+@media print {
+  body:has(#perfil-profissional) {
+    padding: 0;
+    background: white;
+  }
+
+  body:has(#perfil-profissional) > :is(header, footer, [role="dialog"], .skip-link) {
+    display: none;
+  }
+
+  #perfil-profissional {
+    display: flex;
+    flex-direction: column;
+    color: #0b1220;
+  }
+
+  #perfil-profissional :where(section, section > div, ol, ul, dl, li, h1, h2, h3, p, dt, dd) {
+    gap: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: white;
+    color: inherit;
+    font-size: 10pt;
+    line-height: 1.32;
+    letter-spacing: normal;
+  }
+
+  #perfil-profissional section > div { display: block; }
+  #perfil-profissional section:first-of-type { overflow: visible; }
+  #perfil-profissional :is(li, dl > div) { break-inside: avoid; margin-top: 7pt; }
+  #perfil-profissional h1 { font-size: 22pt; font-weight: 700; }
+  #perfil-profissional h2 { margin: 12pt 0 5pt; color: #1645a5; font-size: 14pt; border-bottom: 1px solid #bdcbe0; }
+  #perfil-profissional h3 { font-size: 11pt; }
+  #perfil-profissional #experiencia li > p:first-of-type { color: #1645a5; }
+  #perfil-profissional p { margin-top: 2pt; }
+  #perfil-profissional h1 + p { color: #1645a5; font-size: 12pt; }
+  #perfil-profissional a { text-decoration: underline; color: #1645a5; }
+  #perfil-profissional :is(svg, .uppercase) { display: none; }
+
+  #experiencia { order: 1; }
+  #projetos { order: 2; break-before: page; }
+  #perfil-profissional #projetos ul { display: block; }
+  #perfil-profissional #projetos div:has(> ul) { margin: 0; }
+  #formacao { order: 3; }
+  #perfil-profissional #formacao dl > div { padding: 0; border: 0; }
+  #perfil-profissional #formacao :is(dt, dd) { display: inline; }
+  #perfil-profissional #formacao dt::after { content: " — "; font-weight: normal; }
+  #contato { order: 4; }
+}

@@ -18,7 +18,7 @@ export const publicHomeCopy = {
   aboutName: "Alexandre Feio",
   aboutLine: "Plataforma de educação, tecnologia, marketing e soluções digitais para pequenos negócios.",
   aboutSupport:
-    "Competência profissional em desenvolvimento, tráfego pago e produto — apresentada pela plataforma, sem depender da exposição da imagem pessoal do fundador.",
+    "Na Propagação Digital, atendi mais de 50 clientes. Hoje, trago essa experiência para as aulas e os projetos que desenvolvo com empresas.",
   learnLabel: "APRENDER",
   learnCta: "Ver as formações",
   delegateLabel: "DELEGAR",

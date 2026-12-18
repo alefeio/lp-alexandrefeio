@@ -6,6 +6,7 @@ export type SitemapLesson = { slug: string; updatedAt: Date; indexable: boolean 
 export function marketingSitemap(origin: string): MetadataRoute.Sitemap {
   return [
     { url: origin, lastModified: new Date(), changeFrequency: "monthly", priority: 1 },
+    { url: `${origin}/sobre`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${origin}/trafego-pago`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
     { url: `${origin}/privacidade`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.3 },
   ];
