@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { CourseSales } from "@/components/course/CourseSales";
 import { getSession } from "@/lib/auth/session";
@@ -6,10 +7,13 @@ import { loadOwnedLessonIds } from "@/lib/commerce/catalog";
 import { getPrisma } from "@/lib/db/prisma";
 import { courseMetadataDescription } from "@/lib/learning/course-sales-copy";
 import { PUBLIC_PREVIEW_TYPES } from "@/lib/learning/public-preview";
-import { getPublishedCourse } from "@/lib/learning/catalog";
+import { getPublishedCourse as queryPublishedCourse } from "@/lib/learning/catalog";
 import { sitesCoursePlannedResultBySlug } from "@/lib/learning/sites-course";
 
 export const dynamic = "force-dynamic";
+
+// Compartilha somente a consulta pública entre metadata e render desta requisição.
+const getPublishedCourse = cache(queryPublishedCourse);
 
 type PageProps = { params: Promise<{ slug: string }> };
 

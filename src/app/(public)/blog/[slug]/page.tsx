@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { BlogArticle } from "@/components/blog/BlogArticle";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Container } from "@/components/ui/Container";
 import { blogMetadata, blogPostingJsonLd } from "@/lib/blog/seo";
-import { getPublishedPost, relatedPosts } from "@/lib/blog/service";
+import { getPublishedPost as queryPublishedPost, relatedPosts } from "@/lib/blog/service";
 import { breadcrumbList } from "@/lib/seo/learning-jsonld";
 
 export const dynamic = "force-dynamic";
+
+// Compartilha somente a consulta pública entre metadata e render desta requisição.
+const getPublishedPost = cache(queryPublishedPost);
 
 type PageProps = { params: Promise<{ slug: string }> };
 

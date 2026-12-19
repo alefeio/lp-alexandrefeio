@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import { BlogDiscoveryAside } from "@/components/blog/BlogDiscoveryAside";
 import { BlogPostCard } from "@/components/blog/BlogPostCard";
 import { Container } from "@/components/ui/Container";
 import { BLOG_EMPTY_MESSAGE } from "@/lib/blog/catalog";
-import { listPublishedPostCards } from "@/lib/blog/service";
+import { listPublishedPostCards as queryPublishedPostCards } from "@/lib/blog/service";
 
 export const dynamic = "force-dynamic";
+
+// Compartilha somente a consulta pública entre metadata e render desta requisição.
+const listPublishedPostCards = cache(queryPublishedPostCards);
 
 export async function generateMetadata(): Promise<Metadata> {
   const posts = await listPublishedPostCards();
