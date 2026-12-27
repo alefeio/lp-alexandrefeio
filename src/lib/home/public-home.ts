@@ -1,7 +1,7 @@
 export const publicHomeCopy = {
   brand: "Alexandre Feio",
   hero: "Mais oportunidades para seu negócio. Da tecnologia, eu cuido.",
-  support: "Crio sites que facilitam o contato, sistemas que organizam sua operação e campanhas de Google Ads voltadas a gerar oportunidades.",
+  support: "Crio sites que facilitam o contato, sistemas que organizam a rotina e campanhas de Google Ads para sua empresa.",
   primaryCta: "Conversar com Alexandre",
   secondaryCta: "Conhecer soluções",
   formationsTitle: "Prefere aprender e fazer você mesmo?",

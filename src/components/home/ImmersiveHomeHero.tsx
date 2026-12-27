@@ -26,26 +26,19 @@ export function ImmersiveHomeHero() {
   return (
     <section aria-labelledby="home-hero-title" className="relative isolate overflow-hidden border-b border-border bg-surface">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,#dfe9ff_0%,transparent_58%)]" />
-      <Container className="grid items-center gap-8 py-9 sm:gap-10 sm:py-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] lg:gap-12 lg:py-16">
+      <Container className="grid items-center gap-7 py-6 sm:gap-10 sm:py-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] lg:gap-12 lg:py-12">
         <div className="min-w-0">
           <p className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-3 py-1.5 text-xs font-semibold text-foreground">
             <span className="size-2 rounded-full bg-cta" aria-hidden />
             Tecnologia e marketing para empresas
           </p>
-          <h1 id="home-hero-title" className="mt-5 max-w-2xl text-[clamp(2.3rem,5.1vw,3.9rem)] font-semibold leading-[1.04] tracking-[-0.045em]">
+          <h1 id="home-hero-title" className="mt-3 max-w-2xl text-[clamp(1.85rem,4.4vw,3.25rem)] sm:mt-4 font-semibold leading-[1.04] tracking-[-0.045em]">
             Mais oportunidades para seu negócio. <span className="text-cta">Da tecnologia, eu cuido.</span>
           </h1>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-            {publicHomeCopy.support} Do planejamento à entrega, você conversa diretamente comigo.
+          <p className="mt-3 max-w-xl text-[0.95rem] leading-relaxed text-muted sm:mt-4 sm:text-lg">
+            {publicHomeCopy.support}
           </p>
-          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-3">
-            {capabilities.map(({ Icon, label }) => (
-              <li key={label} className="inline-flex items-center gap-2 text-sm font-medium">
-                <Icon className="size-4 text-cta" aria-hidden /> {label}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-7 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-5">
+          <div className="mt-4 flex flex-col gap-1 sm:mt-6 sm:flex-row sm:items-center sm:gap-5">
             <ServiceContactLink location="home_hero" hero className="w-full sm:w-auto">
               {publicHomeCopy.primaryCta}
             </ServiceContactLink>
@@ -53,7 +46,14 @@ export function ImmersiveHomeHero() {
               {publicHomeCopy.secondaryCta}<ArrowDown className="size-4" aria-hidden />
             </AcquisitionLink>
           </div>
-          <p className="mt-3 flex items-center gap-2 text-sm text-muted"><Check className="size-4 shrink-0 text-cta" aria-hidden /> Sem cadastro. Conte o que seu negócio precisa.</p>
+          <p className="mt-3 flex items-center gap-2 text-sm text-muted"><Check className="size-4 shrink-0 text-cta" aria-hidden /> Sem cadastro. Do planejamento à entrega, fale comigo.</p>
+          <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-2">
+            {capabilities.map(({ Icon, label }) => (
+              <li key={label} className="inline-flex items-center gap-2 text-sm font-medium">
+                <Icon className="size-4 text-cta" aria-hidden /> {label}
+              </li>
+            ))}
+          </ul>
         </div>
         <figure className="relative min-w-0 rounded-[1.7rem] border border-[#d3e0f8] bg-[#edf3ff] p-4 sm:p-6">
           <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_18px_45px_-24px_rgba(15,23,42,.5)]">
