@@ -2,6 +2,7 @@ import Image from "next/image";
 import { FinalCTA } from "@/components/sections/FinalCTA";
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
+import { ServiceContactLink } from "@/components/ui/ServiceContactLink";
 import { TrackedLink } from "@/components/ui/TrackedLink";
 import {
   trafegoPagoService,
@@ -49,14 +50,9 @@ export function TrafegoPagoLanding({
               Escopo claro, entrega na conta do cliente e solicitação de proposta sem checkout automático.
             </p>
             <div className="mt-6 flex flex-col gap-2 sm:mt-8 sm:flex-row sm:items-center sm:gap-3">
-              <TrackedLink
-                href="?modalidade=delegar-implantacao#contato"
-                event="service_interest"
-                params={{ service_name: "delegar_implantacao" }}
-                className={buttonClass("primary", "w-full sm:w-auto")}
-              >
-                Solicitar implantação
-              </TrackedLink>
+              <ServiceContactLink location="trafego_hero" serviceName="delegar_implantacao" className="w-full sm:w-auto">
+                Conversar no WhatsApp
+              </ServiceContactLink>
               <TrackedLink
                 href="#como-funciona"
                 event="cta_click"
@@ -66,6 +62,9 @@ export function TrafegoPagoLanding({
                 Ver escopo e entrega
               </TrackedLink>
             </div>
+            <p className="mt-3 text-sm text-on-ink-muted">
+              Sem cadastro. <TrackedLink href="?modalidade=delegar-implantacao#contato" event="service_interest" params={{service_name:"delegar_implantacao"}} className="underline underline-offset-4">Prefiro solicitar por formulário.</TrackedLink>
+            </p>
           </div>
           <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-on-ink/20 shadow-[0_24px_60px_rgba(0,0,0,0.35)]">
             <Image
@@ -269,7 +268,8 @@ export function TrafegoPagoLanding({
         selectedService={trafegoPagoService}
         initialObjective={initialObjective}
         title="Vamos entender onde está o próximo gargalo da sua aquisição?"
-        description="Informe a modalidade de interesse. A seleção chega pré-preenchida quando você vem de orientação, implantação ou necessidade de landing page — e pode ser alterada antes do envio."
+        description="Converse diretamente comigo pelo WhatsApp. Se preferir deixar seus dados para retorno, use o formulário ao lado; a modalidade de interesse pode ser alterada antes do envio."
+        directContact
         microcopy="Sem compromisso. Sem cobrança automática de serviços."
         submitLabel="Enviar contato"
       />

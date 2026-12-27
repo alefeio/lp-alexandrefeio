@@ -50,7 +50,7 @@ export function Footer() {
           <Wordmark className="text-base" />
           <p className="mt-2 text-sm text-muted">{siteConfig.location.short}</p>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">
-            Tráfego pago e estrutura de conversão.
+            Sites, sistemas e tráfego pago. Tecnologia e marketing para sua empresa.
           </p>
         </div>
 
@@ -86,7 +86,7 @@ export function Footer() {
             {instagram ? (
               <ContactLine label="Instagram" value={siteConfig.contact.instagram} href={instagram} />
             ) : null}
-            <Link href="/trafego-pago#contato" className="mt-1 text-sm text-foreground transition-colors duration-200 hover:text-cta">
+            <Link href="/#contato" className="mt-1 text-sm text-foreground transition-colors duration-200 hover:text-cta">
               {siteConfig.ctas.final}
             </Link>
           </div>

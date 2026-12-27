@@ -137,13 +137,13 @@ test("preço e aulas futuras não estão hardcoded na página de vendas", () => 
   const connected = readFileSync(new URL("../src/components/home/ConnectedCourses.tsx", import.meta.url), "utf8");
   const catalog = readFileSync(new URL("../src/components/course/CourseCatalog.tsx", import.meta.url), "utf8");
   const publicHome = readFileSync(new URL("../src/lib/home/public-home.ts", import.meta.url), "utf8");
-  assert.match(hero, /homeHighlights/);
-  assert.match(hero, /home_highlight_select/);
+  assert.match(hero, /home_highlight_view/);
+  assert.match(hero, /home_highlight_click/);
   assert.match(connected, /href="\/cursos"/);
   assert.match(connected, /lg:grid-cols-2/);
   assert.match(catalog, /ctaLabel/);
-  assert.match(publicHome, /Conhecer as formações/);
-  assert.match(publicHome, /Começar gratuitamente/);
+  assert.match(publicHome, /Conversar com Alexandre/);
+  assert.match(publicHome, /Conhecer soluções/);
   const page = readFileSync(new URL("../src/app/(learn)/aulas/[slug]/page.tsx", import.meta.url), "utf8");
   assert.match(page, /loadLessonBlocks\(page\.lesson\.id, "full"\)/);
   assert.match(page, /lesson-paywall|LessonPaywall/);

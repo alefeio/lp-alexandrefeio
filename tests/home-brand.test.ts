@@ -5,9 +5,9 @@ import { navigation, footerNavigation } from "../src/data/navigation";
 import { publicHomeCopy, publicHomeMetadata } from "../src/lib/home/public-home";
 
 test("home posiciona as duas formações e não a landing de um único curso", () => {
-  assert.equal(publicHomeCopy.hero, "Transforme tráfego em oportunidades.");
-  assert.equal(publicHomeCopy.primaryCta, "Conhecer as formações");
-  assert.equal(publicHomeCopy.secondaryCta, "Começar gratuitamente");
+  assert.equal(publicHomeCopy.hero, "Mais oportunidades para seu negócio. Da tecnologia, eu cuido.");
+  assert.equal(publicHomeCopy.primaryCta, "Conversar com Alexandre");
+  assert.equal(publicHomeCopy.secondaryCta, "Conhecer soluções");
   assert.match(publicHomeMetadata.title, /pequenos negócios/);
   assert.match(publicHomeMetadata.description, /Alexandre Feio/);
   assert.match(publicHomeMetadata.description, /página/);
@@ -19,7 +19,7 @@ test("home posiciona as duas formações e não a landing de um único curso", (
   assert.match(home, /ConnectedCourses/);
   assert.match(home, /FreeCourseJourney/);
   assert.match(home, /HomeModalities/);
-  assert.match(home, /HomeResults/);
+  assert.match(home, /HomeProjects/);
   assert.match(home, /HomeAbout/);
   assert.equal(home.includes("HomeCourseSummaries"), false);
   assert.equal(home.includes("SystemStages"), false);
@@ -40,7 +40,7 @@ test("nav e footer usam semântica multi-curso sem Aulas gratuitas", () => {
   assert.equal(footerNavigation.some((item) => item.label === "Aulas gratuitas"), false);
   assert.deepEqual(
     navigation.map((item) => item.label),
-    ["Cursos", "Blog", "Como funciona", "Sobre", "Gestão"],
+    ["Serviços", "Projetos", "Sobre", "Cursos", "Blog"],
   );
 });
 

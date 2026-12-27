@@ -35,11 +35,11 @@ function input(patch: Partial<StudentHomeInput> = {}): StudentHomeInput {
 
 test("anônimo permanece na home pública e a metadata não muda", () => {
   assert.equal(homeAudience(false), "anonymous");
-  assert.equal(publicHomeCopy.hero, "Transforme tráfego em oportunidades.");
-  assert.equal(publicHomeCopy.primaryCta, "Conhecer as formações");
-  assert.equal(publicHomeCopy.secondaryCta, "Começar gratuitamente");
+  assert.equal(publicHomeCopy.hero, "Mais oportunidades para seu negócio. Da tecnologia, eu cuido.");
+  assert.equal(publicHomeCopy.primaryCta, "Conversar com Alexandre");
+  assert.equal(publicHomeCopy.secondaryCta, "Conhecer soluções");
   assert.equal(publicHomeMetadata.canonical, "/");
-  assert.equal(publicHomeMetadata.title, "Educação e soluções digitais para pequenos negócios");
+  assert.equal(publicHomeMetadata.title, "Sites, sistemas e tráfego pago para pequenos negócios");
   assert.equal(studentHomeRendering.dynamic, "force-dynamic");
   assert.equal(studentHomeRendering.sharedCache, false);
   const page = readFileSync(new URL("../src/app/(public)/page.tsx", import.meta.url), "utf8");

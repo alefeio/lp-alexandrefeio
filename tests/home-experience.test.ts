@@ -40,28 +40,27 @@ function home(courses: CourseCatalogCard[], continuation: ReturnType<typeof crea
   return renderToStaticMarkup(createElement(CourseHome, { courses, continuation }));
 }
 
-test("a home mostra o sistema, as duas formações e as aulas gratuitas do catálogo", () => {
+test("a home destaca execução profissional e preserva formações e aulas do catálogo", () => {
   const traffic = card(TRAFFIC_COURSE_SLUG, "Tráfego Pago na Prática para Pequenos Negócios", freeLessons(TRAFFIC_COURSE_SLUG));
   const sites = card(SITES_COURSE_SLUG, "Sites que Convertem para Pequenos Negócios", freeLessons(SITES_COURSE_SLUG));
   const html = home([sites, traffic], createElement("p", null, "Continuar de onde parei"));
 
-  assert.match(html, /Aprenda a transformar cliques em oportunidades/);
+  assert.match(html, /Mais oportunidades para seu negócio/);
   assert.match(html, /Alexandre Feio/);
   assert.match(html, /#formacoes/);
   assert.match(html, /id="aulas-gratuitas"/);
   assert.match(html, /\/aulas\/como-funciona-o-trafego-pago/);
   assert.match(html, /\/aulas\/site-ajuda-a-vender/);
-  assert.match(html, /#modalidades/);
+  assert.match(html, /id="modalidades"/);
   assert.match(html, /modalidade=aplicar-orientacao/);
   assert.match(html, /modalidade=delegar-implantacao/);
-  assert.match(html, /Escolha o resultado que precisa agora/);
+  assert.match(html, /Prefere aprender e fazer você mesmo/);
   assert.match(html, new RegExp(`/cursos/${TRAFFIC_COURSE_SLUG}`));
   assert.match(html, new RegExp(`/cursos/${SITES_COURSE_SLUG}`));
   assert.match(html, /Conhecer Tráfego Pago/);
   assert.match(html, /Conhecer Sites que Convertem/);
-  assert.match(html, /Você sai com algo pronto para usar/);
-  assert.match(html, /Diagnóstico da campanha/);
-  assert.match(html, /Landing page publicada/);
+  assert.match(html, /Projetos reais, necessidades diferentes/);
+  assert.equal(html.includes("Demonstração ilustrativa"), false);
   assert.match(html, /Comece grátis e descubra seu próximo passo/);
   assert.match(html, /Começar Tráfego Pago/);
   assert.match(html, /Começar Sites que Convertem/);
@@ -76,11 +75,14 @@ test("a home mostra o sistema, as duas formações e as aulas gratuitas do catá
   assert.equal(html.includes("Qual é o seu gargalo agora"), false);
   assert.equal(html.includes("Da atenção à próxima decisão"), false);
   assert.equal(html.includes("Duas formações práticas. Um sistema aplicado ao seu negócio."), false);
-  assert.ok(html.indexOf("Aprenda a transformar cliques") < html.indexOf("Continuar de onde parei"));
-  assert.ok(html.indexOf("Continuar de onde parei") < html.indexOf("Escolha o resultado que precisa agora"));
-  assert.ok(html.indexOf("Escolha o resultado") < html.indexOf("Comece grátis"));
-  assert.ok(html.indexOf("Comece grátis") < html.indexOf("Aprender, aplicar com orientação"));
-  assert.ok(html.indexOf("Aprender, aplicar com orientação") < html.indexOf("Você sai com algo pronto"));
+  assert.ok(html.indexOf("Mais oportunidades para seu negócio") < html.indexOf("Continuar de onde parei"));
+  assert.ok(html.indexOf("Continuar de onde parei") < html.indexOf("Prefere aprender e fazer você mesmo"));
+  assert.ok(html.indexOf("Prefere aprender e fazer você mesmo") < html.indexOf("Comece grátis"));
+  assert.ok(html.indexOf("Você escolhe como avançar") < html.indexOf("Prefere aprender e fazer você mesmo"));
+  assert.ok(html.indexOf('id="servicos"') < html.indexOf('id="formacoes"'));
+  assert.ok(html.indexOf('id="projetos"') < html.indexOf('id="modalidades"'));
+  assert.match(html, /https:\/\/wa\.me\/5591985776798\?text=/);
+  assert.match(html, /Conversar com Alexandre/);
   assert.equal(html.includes("Aprenda a atrair e converter mais clientes"), false);
 });
 

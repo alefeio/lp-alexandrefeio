@@ -23,8 +23,11 @@ test("a home e o tráfego pago têm uma ação principal e a alternativa vira na
   const hero = source("src/components/home/ImmersiveHomeHero.tsx");
   const traffic = source("src/components/trafego-pago/TrafegoPagoLanding.tsx");
   const catalog = source("src/components/course/CourseCatalog.tsx");
-  assert.match(hero, /buttonClass\("primary"/);
-  assert.match(hero, /navigationLinkClass\("on-ink"\)/);
+  assert.match(hero, /<ServiceContactLink/);
+  const contact = source("src/components/ui/ServiceContactLink.tsx");
+  assert.match(contact, /channel="whatsapp"/);
+  assert.match(contact, /variant = "primary"/);
+  assert.match(hero, /navigationLinkClass\("default"/);
   assert.equal(hero.includes('buttonClass("secondary"'), false);
   assert.match(traffic, /Solicitar implantação/);
   assert.match(traffic, /service_interest/);

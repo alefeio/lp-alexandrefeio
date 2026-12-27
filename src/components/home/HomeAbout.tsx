@@ -1,20 +1,28 @@
+import Image from "next/image";
 import { Container } from "@/components/ui/Container";
+import { ServiceContactLink } from "@/components/ui/ServiceContactLink";
 import { publicHomeCopy } from "@/lib/home/public-home";
 
 export function HomeAbout() {
   return (
-    <section id="sobre" className="scroll-mt-24 border-t border-border py-16">
-      <Container className="max-w-3xl">
-        <p className="text-xs font-medium uppercase tracking-[0.16em] text-cta">Plataforma</p>
-        <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">{publicHomeCopy.aboutName}</h2>
-        <p className="mt-4 text-base leading-relaxed sm:text-lg">{publicHomeCopy.aboutLine}</p>
-        <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">{publicHomeCopy.aboutSupport}</p>
-        <ul className="mt-8 grid gap-3 text-sm leading-relaxed text-muted sm:grid-cols-2">
-          <li className="border-t border-border pt-3">Educação aplicada a tráfego, páginas e mensuração</li>
-          <li className="border-t border-border pt-3">Soluções digitais para pequenos negócios</li>
-          <li className="border-t border-border pt-3">Orientação prática sem depender de imagem pessoal</li>
-          <li className="border-t border-border pt-3">Implantação com conta e aprovação do cliente</li>
-        </ul>
+    <section id="sobre" className="scroll-mt-24 border-y border-border bg-surface py-14 sm:py-20">
+      <Container className="grid items-center gap-7 md:grid-cols-[minmax(0,.68fr)_minmax(0,1fr)] md:gap-12">
+        <div className="relative mx-auto aspect-[4/5] w-full max-w-[19rem] overflow-hidden rounded-2xl bg-[#e9eef8] md:max-w-[22rem]">
+          <Image src="/alexandre.jpg" alt="Alexandre Feio" fill sizes="(max-width: 767px) 300px, 352px" className="object-cover object-center"/>
+        </div>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-cta">Quem vai cuidar do seu projeto</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{publicHomeCopy.aboutName}</h2>
+          <p className="mt-4 text-base leading-relaxed sm:text-lg">{publicHomeCopy.aboutLine}</p>
+          <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">{publicHomeCopy.aboutSupport}</p>
+          <ul className="mt-6 grid gap-3 text-sm leading-relaxed sm:grid-cols-2">
+            <li className="border-t border-border pt-3">Desenvolvimento web e sistemas</li>
+            <li className="border-t border-border pt-3">Marketing digital e campanhas</li>
+            <li className="border-t border-border pt-3">Gestão de produto e experiência do usuário</li>
+            <li className="border-t border-border pt-3">Educação e orientação prática</li>
+          </ul>
+          <ServiceContactLink variant="secondary" location="home_about" className="mt-6">Falar diretamente comigo</ServiceContactLink>
+        </div>
       </Container>
     </section>
   );

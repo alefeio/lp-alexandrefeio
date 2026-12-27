@@ -46,7 +46,7 @@ function CoursePanel({
         ) : null}
         <p className="mt-6">
           <AcquisitionLink
-            className={buttonClass("primary", "w-full sm:w-auto")}
+            className={buttonClass("secondary", "w-full sm:w-auto")}
             href={course.href}
             event="course_cta_click"
             payload={{ course_slug: course.slug, cta_name: ctaName }}
@@ -54,16 +54,16 @@ function CoursePanel({
             {cta}
           </AcquisitionLink>
         </p>
-        <p className="mt-3">
+        {course.freeLessons[0] ? <p className="mt-3">
           <AcquisitionLink
             className="text-sm font-medium underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cta"
-            href={course.href}
+            href={`/aulas/${course.freeLessons[0].slug}`}
             event="home_course_path_click"
-            payload={{ course_slug: course.slug, scenario: pathScenario }}
+            payload={{ course_slug: course.slug, lesson_slug: course.freeLessons[0].slug, scenario: pathScenario }}
           >
-            Começar por este resultado
+            Experimentar a primeira aula gratuita
           </AcquisitionLink>
-        </p>
+        </p> : null}
       </div>
     </article>
   );
@@ -75,8 +75,9 @@ export function ConnectedCourses({ courses }: { courses: CourseCatalogCard[] }) 
   if (!traffic && !sites) return null;
 
   return (
-    <section id="formacoes" className="scroll-mt-24 border-t border-border py-20 lg:py-24">
+    <section id="formacoes" className="scroll-mt-24 border-t border-border py-12 lg:py-16">
       <Container>
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-cta">Cursos e aprendizado · opcional</p>
         <h2 className="max-w-2xl text-2xl font-semibold tracking-tight sm:text-3xl">{publicHomeCopy.formationsTitle}</h2>
         <div className="mt-8 grid items-stretch gap-6 lg:grid-cols-2 lg:gap-8">
           {traffic ? (

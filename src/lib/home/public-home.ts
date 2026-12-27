@@ -1,24 +1,24 @@
 export const publicHomeCopy = {
   brand: "Alexandre Feio",
-  hero: "Transforme tráfego em oportunidades.",
-  support: "Atraia as pessoas certas, leve-as a uma página clara e saiba o que melhorar.",
-  primaryCta: "Conhecer as formações",
-  secondaryCta: "Começar gratuitamente",
-  formationsTitle: "Escolha o resultado que precisa agora.",
+  hero: "Mais oportunidades para seu negócio. Da tecnologia, eu cuido.",
+  support: "Crio sites que facilitam o contato, sistemas que organizam sua operação e campanhas de Google Ads voltadas a gerar oportunidades.",
+  primaryCta: "Conversar com Alexandre",
+  secondaryCta: "Conhecer soluções",
+  formationsTitle: "Prefere aprender e fazer você mesmo?",
   trafficPromise: "Planeje campanhas e tome decisões com os seus próprios dados.",
   sitesPromise: "Construa e publique uma landing page para o seu negócio.",
   resultsTitle: "Você sai com algo pronto para usar.",
   resultsSupport: "Decisões, planos e páginas construídos com o seu próprio negócio.",
   freeTitle: "Comece grátis e descubra seu próximo passo.",
   freeSupport: "Três aulas abertas em cada formação.",
-  modalitiesTitle: "Aprender, aplicar com orientação ou delegar.",
-  modalitiesSupport: "Escolha quem executa em cada etapa — sem misturar educação e serviço no mesmo checkout.",
+  modalitiesTitle: "Você escolhe como avançar.",
+  modalitiesSupport: "O atendimento profissional é o caminho principal. Os cursos e a orientação estão disponíveis se você prefere executar por conta própria.",
   modalitiesNote:
-    "Valores de orientação e implantação são referências de atendimento. Verba de mídia, landing page e gestão mensal têm orçamento próprio.",
+    "Serviços profissionais têm orçamento personalizado. Para detalhes de orientação e implantação de tráfego pago, consulte a página de gestão.",
   aboutName: "Alexandre Feio",
-  aboutLine: "Plataforma de educação, tecnologia, marketing e soluções digitais para pequenos negócios.",
+  aboutLine: "Sou desenvolvedor, profissional de produto e marketing digital. Ajudo empresas a transformar necessidades em soluções digitais bonitas, úteis e fáceis de usar.",
   aboutSupport:
-    "Competência profissional em desenvolvimento, tráfego pago e produto — apresentada pela plataforma, sem depender da exposição da imagem pessoal do fundador.",
+    "Trabalho desde a definição do problema até a implantação, integrando design, desenvolvimento e estratégia. Assim, você tem um contato direto para acompanhar seu projeto.",
   learnLabel: "APRENDER",
   learnCta: "Ver as formações",
   delegateLabel: "DELEGAR",
@@ -29,9 +29,9 @@ export const publicHomeCopy = {
 } as const;
 
 export const publicHomeMetadata = {
-  title: "Educação e soluções digitais para pequenos negócios",
+  title: "Sites, sistemas e tráfego pago para pequenos negócios",
   description:
-    "Alexandre Feio: plataforma de cursos, aulas práticas e soluções profissionais de tráfego, páginas e mensuração para pequenos negócios.",
+    "Alexandre Feio: criação de sites e páginas, sistemas sob medida e gestão de Google Ads para empresas. Converse diretamente e conheça as soluções profissionais.",
   canonical: "/",
 } as const;
 
