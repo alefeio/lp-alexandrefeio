@@ -1,14 +1,16 @@
 import type { NavItem } from "@/types/content";
 
 export const navigation: readonly NavItem[] = [
+  { href: "/#servicos", label: "Serviços" },
+  { href: "/#projetos", label: "Projetos" },
+  { href: "/#sobre", label: "Sobre" },
   { href: "/cursos", label: "Cursos" },
   { href: "/blog", label: "Blog" },
-  { href: "/#como-funciona", label: "Como funciona" },
-  { href: "/#sobre", label: "Sobre" },
-  { href: "/trafego-pago", label: "Gestão" },
 ];
 
 export const footerNavigation: readonly NavItem[] = [
   ...navigation,
-  { href: "/trafego-pago#contato", label: "Contato" },
+  { href: "/#como-funciona", label: "Como funciona" },
+  { href: "/trafego-pago", label: "Gestão de tráfego" },
+  { href: "/#contato", label: "Contato" },
 ];

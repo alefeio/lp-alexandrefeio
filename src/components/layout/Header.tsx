@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { navigation } from "@/data/navigation";
-import { siteConfig } from "@/data/site-config";
 import { ContactLink } from "@/components/ui/ContactLink";
 import { Container } from "@/components/ui/Container";
 import { Wordmark } from "@/components/ui/Wordmark";
@@ -14,12 +13,12 @@ export async function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/80 backdrop-blur-md">
       <Container>
-        <div className="flex h-16 items-center justify-between gap-4">
+        <div className="flex h-16 items-center justify-between gap-2 sm:gap-4">
           <Link href="/" className="min-w-0 text-[1.05rem] text-foreground">
             <Wordmark />
           </Link>
 
-          <nav className="hidden items-center gap-6 lg:flex" aria-label="Principal">
+          <nav className="hidden items-center gap-5 xl:flex" aria-label="Principal">
             {navigation.map((item) => (
               <Link
                 key={item.href}
@@ -31,12 +30,15 @@ export async function Header() {
             ))}
           </nav>
 
-          <div className="hidden items-center gap-3 lg:flex">
-            <AccountNav signedIn={signedIn} source="public_header" />
-            <ContactLink location="header" variant="secondary">{siteConfig.ctas.primary}</ContactLink>
+          <div className="hidden items-center gap-3 xl:flex">
+            <AccountNav signedIn={signedIn} source="public_header" subtle />
+            <ContactLink location="header" channel="whatsapp" className="whitespace-nowrap px-4">Falar comigo</ContactLink>
           </div>
 
-          <MobileNav signedIn={signedIn} />
+          <div className="flex shrink-0 items-center gap-2 xl:hidden">
+            <ContactLink location="header_mobile" channel="whatsapp" className="min-h-11 px-3 py-2 text-xs">WhatsApp</ContactLink>
+            <MobileNav signedIn={signedIn} />
+          </div>
         </div>
       </Container>
     </header>

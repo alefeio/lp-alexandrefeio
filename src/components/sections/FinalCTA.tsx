@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { finalCtaContent } from "@/data/home";
 import type { Service } from "@/types/content";
 import { LeadForm } from "@/components/sections/LeadForm";
+import { ServiceContactLink } from "@/components/ui/ServiceContactLink";
 import { Container } from "@/components/ui/Container";
 
 export function FinalCTA({
@@ -11,6 +12,7 @@ export function FinalCTA({
   description = finalCtaContent.description,
   microcopy = finalCtaContent.microcopy,
   submitLabel,
+  directContact = false,
 }: {
   selectedService?: Service;
   initialObjective?: string | null;
@@ -18,6 +20,7 @@ export function FinalCTA({
   description?: string;
   microcopy?: string;
   submitLabel?: string;
+  directContact?: boolean;
 }) {
   const formKey = `${selectedService?.id ?? "contato"}:${initialObjective ?? "none"}`;
 
@@ -30,6 +33,7 @@ export function FinalCTA({
           </h2>
           <p className="mt-4 max-w-md text-base leading-relaxed text-on-ink-muted sm:text-lg">{description}</p>
           <p className="mt-6 text-sm text-on-ink-muted sm:text-base">{microcopy}</p>
+          {directContact ? <ServiceContactLink location="trafego_contato" variant="inverted" className="mt-6 w-full sm:w-auto">Conversar no WhatsApp</ServiceContactLink> : null}
           <div aria-hidden="true" className="mt-8 hidden h-px w-24 bg-gradient-to-r from-cta to-transparent lg:block" />
         </div>
         <Suspense fallback={<div className="min-h-64 rounded-2xl border border-on-ink/15 bg-on-ink/5" aria-hidden />}>

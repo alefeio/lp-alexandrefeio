@@ -12,12 +12,14 @@ export function AccountNav({
   nextPath,
   onNavigate,
   compact = false,
+  subtle = false,
 }: {
   signedIn: boolean;
   source: AuthCtaSource;
   nextPath?: string;
   onNavigate?: () => void;
   compact?: boolean;
+  subtle?: boolean;
 }) {
   if (signedIn) {
     return (
@@ -44,7 +46,7 @@ export function AccountNav({
       </Link>
       <Link
         href={authNextHref("/cadastro", nextPath)}
-        className={compact ? "flex min-h-14 items-center text-2xl font-semibold tracking-tight" : buttonClass("secondary", "min-h-10 px-3 py-2")}
+        className={compact ? "flex min-h-14 items-center text-2xl font-semibold tracking-tight" : subtle ? "text-sm text-muted underline underline-offset-4" : buttonClass("secondary", "min-h-10 px-3 py-2")}
         onClick={() => {
           trackEvent("auth_cta_click", authCtaParams(source, "signup"));
           onNavigate?.();
