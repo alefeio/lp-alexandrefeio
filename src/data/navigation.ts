@@ -2,7 +2,7 @@ import type { NavItem } from "@/types/content";
 
 export const navigation: readonly NavItem[] = [
   { href: "/#servicos", label: "Serviços" },
-  { href: "/#projetos", label: "Projetos" },
+  { href: "/portfolio", label: "Projetos" },
   { href: "/#sobre", label: "Sobre" },
   { href: "/cursos", label: "Cursos" },
   { href: "/blog", label: "Blog" },
