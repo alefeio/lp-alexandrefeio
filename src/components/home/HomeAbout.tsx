@@ -1,4 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
+import { navigationLinkClass } from "@/lib/button-styles";
 import { Container } from "@/components/ui/Container";
 import { ServiceContactLink } from "@/components/ui/ServiceContactLink";
 import { publicHomeCopy } from "@/lib/home/public-home";
@@ -21,7 +23,10 @@ export function HomeAbout() {
             <li className="border-t border-border pt-3">Gestão de produto e experiência do usuário</li>
             <li className="border-t border-border pt-3">Educação e orientação prática</li>
           </ul>
-          <ServiceContactLink variant="secondary" location="home_about" className="mt-6">Falar diretamente comigo</ServiceContactLink>
+          <div className="mt-6 flex flex-wrap items-center gap-4">
+            <ServiceContactLink variant="secondary" location="home_about">Falar diretamente comigo</ServiceContactLink>
+            <Link href="/portfolio" className={navigationLinkClass()}>Ver meu portfólio</Link>
+          </div>
         </div>
       </Container>
     </section>

@@ -1,12 +1,13 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Globe, LayoutDashboard, Megaphone, Sparkles } from "lucide-react";
+import { ArrowRight, Globe, LayoutDashboard, Megaphone, Sparkles } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { ServiceContactLink } from "@/components/ui/ServiceContactLink";
 import { TrackedLink } from "@/components/ui/TrackedLink";
-import { navigationLinkClass } from "@/lib/button-styles";
+import { buttonClass } from "@/lib/button-styles";
 import { emailHref } from "@/lib/contact";
 import { siteConfig } from "@/data/site-config";
+import { featuredPortfolioProjects, portfolioProjects } from "@/data/portfolio";
+import { PortfolioCard } from "@/components/portfolio/PortfolioCard";
 
 const solutions = [
   {
@@ -29,21 +30,6 @@ const solutions = [
     description: "Planejamento, implantação e acompanhamento de anúncios, com atenção ao caminho que leva do clique ao contato.",
     features: ["Campanhas com objetivo definido", "Mensuração das oportunidades", "Ajustes orientados pelos dados"],
     serviceName: "gestao_trafego",
-  },
-];
-
-const projects = [
-  {
-    name: "SERVSAM", category: "Site institucional e gestão",
-    description: "Portal de serviços com caminho direto para orçamento e sistema de gestão em fase piloto.",
-    src: "/media/projetos/servsam.webp", width: 800, height: 356,
-    href: "https://servsam.vercel.app/",
-  },
-  {
-    name: "EvolUSG", category: "Sistema sob medida",
-    description: "Plataforma desenvolvida para apoiar a organização da rotina de elaboração de laudos obstétricos.",
-    src: "/media/projetos/evolusg.webp", width: 800, height: 500,
-    href: "https://evolusg.com.br/",
   },
 ];
 
@@ -82,27 +68,20 @@ export function HomeProjects() {
   return (
     <section id="projetos" aria-labelledby="projects-title" className="scroll-mt-24 border-y border-border bg-white py-14 sm:py-20">
       <Container>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-cta">Portfólio</p>
-        <h2 id="projects-title" className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">Projetos reais, necessidades diferentes.</h2>
-        <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">Conheça exemplos de soluções que desenvolvi. Você pode acessar as páginas públicas e entender como cada proposta foi aplicada.</p>
-        <div className="mt-8 grid gap-5 md:grid-cols-2">
-          {projects.map(project => (
-            <article key={project.name} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-background">
-              <div className="relative aspect-[16/9] overflow-hidden border-b border-border bg-[#eaf0fb]">
-                <Image src={project.src} alt={`Página pública do projeto ${project.name}`} width={project.width} height={project.height} sizes="(max-width: 767px) 95vw, 50vw" className="h-full w-full object-contain"/>
-              </div>
-              <div className="flex flex-1 flex-col p-5 sm:p-6">
-                <p className="text-xs font-semibold uppercase tracking-wider text-cta">{project.category}</p>
-                <h3 className="mt-2 text-xl font-semibold">{project.name}</h3>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{project.description}</p>
-                <a href={project.href} target="_blank" rel="noopener noreferrer" className={navigationLinkClass("default", "mt-3 gap-2")}>Conhecer {project.name} <ArrowUpRight className="size-4" aria-hidden /></a>
-              </div>
-            </article>
-          ))}
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-cta">Portfólio</p>
+            <h2 id="projects-title" className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">Projetos reais, necessidades diferentes.</h2>
+            <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">Conheça algumas soluções que desenvolvi para empresas e organizações. Explore também meu portfólio completo para ver outras áreas de atuação.</p>
+          </div>
+          <TrackedLink href="/portfolio" event="cta_click" params={{cta_name:"portfolio_completo",cta_location:"home_projects",destination_type:"internal"}} className={buttonClass("secondary", "shrink-0 gap-2")}>Ver portfólio completo <ArrowRight className="size-4" aria-hidden /></TrackedLink>
         </div>
-        <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-border bg-background p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div><h3 className="font-semibold">My Dress Belém</h3><p className="mt-1 text-sm text-muted">Catálogo digital de aluguel de vestidos com consulta pelo WhatsApp.</p></div>
-          <a href="https://www.mydressbelem.com.br/" target="_blank" rel="noopener noreferrer" className={navigationLinkClass("default", "shrink-0 gap-2")}>Visitar catálogo <ArrowUpRight className="size-4" aria-hidden /></a>
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {featuredPortfolioProjects.map(project => <PortfolioCard key={project.id} project={project} featured />)}
+        </div>
+        <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-border bg-background p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div><p className="font-semibold">{portfolioProjects.length} projetos em diferentes segmentos.</p><p className="mt-1 text-sm text-muted">Sites, sistemas, catálogos, educação digital e comunidades.</p></div>
+          <Link href="/portfolio" className={buttonClass("secondary", "shrink-0 gap-2")}>Explorar todos os projetos <ArrowRight className="size-4" aria-hidden /></Link>
         </div>
       </Container>
     </section>
