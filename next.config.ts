@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import prospects from "./scripts/prospect-pages/prospects.json";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -14,9 +15,17 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "6mb",
     },
   },
+  async rewrites() {
+    return prospects.map(({ slug }) => ({
+      source: `/${slug}`,
+      destination: `/prospectos/${slug}.html`,
+    }));
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      { source: "/prospectos/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      ...prospects.map(({ slug }) => ({ source: `/${slug}`, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] })),
       {
         source: "/p/:path*",
         headers: [
