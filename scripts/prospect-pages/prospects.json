@@ -826,6 +826,15 @@
   },
   {
     "slug": "alugando-festa",
+    "share": {
+      "title": "Alugando Festa | Decoração e aluguel de kits em Belém",
+      "description": "Decoração personalizada, aluguel de kits e festas sociais ou corporativas em Belém. Conheça os serviços e peça seu orçamento.",
+      "image": "alugando-share.jpg",
+      "imageAlt": "Alugando Festa: decoração e aluguel de kits para eventos em Belém, com cenário floral da marca.",
+      "imageWidth": 1200,
+      "imageHeight": 630,
+      "imageType": "image/jpeg"
+    },
     "name": "Alugando Festa",
     "area": "Belém, PA",
     "label": "DECORAÇÃO · LOCAÇÃO DE KITS · EVENTOS",
