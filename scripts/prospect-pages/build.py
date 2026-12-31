@@ -13,18 +13,18 @@ e=lambda x:html.escape(x,quote=True)
 for d in json.loads((root/'prospects.json').read_text()):
  wa='https://wa.me/'+d['whatsapp']; a=lambda message:wa+'?text='+quote(message)
  area=e(d['area']); name=e(d['name']); cta=e(d['cta']); asset=lambda f:'/prospectos/assets/'+f
- tone='pet' if d['slug']=='egua-do-pet' else ('amay' if d['slug']=='amay-studio' else 'clean')
+ tone=d.get('tone', 'pet' if d['slug']=='egua-do-pet' else ('amay' if d['slug']=='amay-studio' else 'clean'))
  ig='https://www.instagram.com/'+d['instagram']+'/'
- photoBadge='Ilustrativa' if tone=='pet' else 'Perfil oficial'
+ photoBadge=lambda f: ('Ilustrativa' if f in d.get('illustrativeImages',[]) else 'Foto do espaço') if 'illustrativeImages' in d else ('Ilustrativa' if tone=='pet' else 'Perfil oficial')
  logo=f'<div class="logo-box {tone}-logo"><img src="{asset(d["logo"])}" alt="Logomarca {name}"></div><span>{name}<small>{area}</small></span>'
  benefits=''.join(f'<div class="benefit">{icons[i]}<div><strong>{e(n)}</strong><p>{e(t)}</p></div></div>' for i,(n,t) in enumerate(d['highlights']))
- services=''.join(f'<article class="service"><figure><img src="{asset(img)}" alt="{e(n)}" loading="lazy"><span class="photo-badge">{photoBadge}</span></figure><div class="content"><h3>{e(n)}</h3><p>{e(t)}</p><a href="{a("Olá! Gostaria de informações sobre "+n+".")}" target="_blank" rel="noopener">Tenho interesse {wa_icon}</a></div></article>' for n,t,img in d['services'])
+ services=''.join(f'<article class="service"><figure><img src="{asset(img)}" alt="{e(n)}" loading="lazy"><span class="photo-badge">{photoBadge(img)}</span></figure><div class="content"><h3>{e(n)}</h3><p>{e(t)}</p><a href="{a("Olá! Gostaria de informações sobre "+n+".")}" target="_blank" rel="noopener">Tenho interesse {wa_icon}</a></div></article>' for n,t,img in d['services'])
  steps=''.join(f'<div class="step"><span class="number">{i+1}</span><strong>{e(n)}</strong><p>{e(t)}</p></div>' for i,(n,t) in enumerate(d['steps']))
  gallery=''.join(f'<figure><a href="{asset(img)}" target="_blank" rel="noopener"><img src="{asset(img)}" alt="{e(n)}" loading="lazy"><figcaption>{e(n)}<small>{e(c)}</small></figcaption></a></figure>' for img,n,c in d['gallery'])
  faqs=''.join(f'<details><summary>{e(q)}</summary><p>{e(ans)}</p></details>' for q,ans in d['faq'])
  options=''.join(f'<option>{e(n)}</option>' for n,t,img in d['services'])
  maps='https://www.google.com/maps/search/?api=1&query='+quote(d['map'])
- notice='Imagens ilustrativas de serviços e produtos.' if tone=='pet' else 'Imagens publicadas no Instagram da empresa.'
+ notice=d.get('photoNotice', 'Imagens ilustrativas de serviços e produtos.' if tone=='pet' else 'Imagens publicadas no Instagram da empresa.')
  content=f'''<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="description" content="{e(d['intro'])}"><title>{name} · {e(d['label'])}</title><link rel="stylesheet" href="/prospectos/styles.css"><style>:root{{--color:{d['color']};--dark:{d['dark']};--accent:{d['accent']};--light:{d['light']};--ink:{d['ink']}}}</style></head><body class="{tone}-tone">
 <div class="top"><div class="wrap"><span>{area}</span><a href="{ig}" target="_blank" rel="noopener">Instagram · @{e(d['instagram'])}</a></div></div>
 <header class="header"><div class="wrap navigation"><a class="brand" href="#inicio">{logo}</a><nav aria-label="Menu principal"><a href="#servicos">Serviços</a><a href="#sobre">Sobre</a><a href="#galeria">Galeria</a><a href="#duvidas">Dúvidas</a><a class="btn" href="{a('Olá! Gostaria de mais informações.')}" target="_blank" rel="noopener">{wa_icon} WhatsApp</a></nav></div></header>
