@@ -26,9 +26,9 @@ jobs:
       - name: Test 7 widths, 200% zoom layout and no-JS fallback
         env:
           PROSPECT_QA_ARTIFACTS: ${{ runner.temp }}/prospect-shots
-          NODE_PATH: ${{ runner.temp }}/prospect-qa/node_modules
+          PROSPECT_QA_MODULES: ${{ runner.temp }}/prospect-qa/node_modules
         run: |
-          PROSPECT_CHROME="$(command -v google-chrome)" node scripts/prospect-pages/test-premium.cjs
+          PROSPECT_CHROME="$(command -v google-chrome)" node scripts/prospect-pages/test-premium.mjs
       - name: Publish synthetic screenshots for visual review
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
