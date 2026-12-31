@@ -838,8 +838,8 @@
     "name": "Alugando Festa",
     "area": "Belém, PA",
     "label": "DECORAÇÃO · LOCAÇÃO DE KITS · EVENTOS",
-    "headline": "Sua festa merece um cenário inesquecível.",
-    "intro": "Do aniversário ao casamento, da celebração em família ao evento corporativo. Encontre soluções de decoração e aluguel de kits para dar vida à sua ideia, com atendimento direto em Belém.",
+    "headline": "Decoração de festas e aluguel de kits em Belém.",
+    "intro": "Aniversários, casamentos, eventos corporativos e kits de decoração em Belém. Conheça as opções e consulte sua data.",
     "color": "#a72563",
     "dark": "#5e1743",
     "accent": "#68e0d0",
@@ -848,7 +848,7 @@
     "logo": "alugando-logo.webp",
     "hero": "alugando-floral.webp",
     "heroAlt": "Cenário floral em tons de branco e verde, publicação da Alugando Festa",
-    "photoNote": "Decoração publicada pela Alugando Festa · Instagram",
+    "photoNote": "",
     "cta": "Pedir meu orçamento",
     "whatsapp": "5591985130306",
     "instagram": "alugandofesta",
@@ -856,9 +856,9 @@
     "map": "Alugando Festa Belém Pará",
     "tagline": "Celebre do seu jeito, com cuidado em cada detalhe.",
     "aboutTitle": "Uma década celebrando histórias.",
-    "about": "O perfil oficial da Alugando Festa apresenta 10 anos criando festas sociais e eventos corporativos, incluindo aniversários, casamentos, feiras, stands e lançamentos. A equipe também divulga aluguel de kits e projetos personalizados de acordo com a ocasião.",
+    "about": "Há 10 anos, a Alugando Festa cria cenários para comemorações e eventos corporativos, de aniversários e casamentos a feiras, stands e lançamentos. Escolha entre aluguel de kits e opções personalizadas para sua ocasião.",
     "aboutImage": "alugando-mesa.webp",
-    "aboutCaption": "Composição de mesa publicada pela marca",
+    "aboutCaption": "",
     "highlights": [
       [
         "Kits de decoração",
@@ -900,17 +900,17 @@
       [
         "alugando-floral.webp",
         "Cenário floral",
-        "Publicação da marca"
+        ""
       ],
       [
         "alugando-tema.webp",
         "Decoração temática",
-        "Publicação da marca"
+        ""
       ],
       [
         "alugando-mesa.webp",
         "Composição de mesa",
-        "Publicação da marca"
+        ""
       ]
     ],
     "faq": [
@@ -947,7 +947,23 @@
     ],
     "tone": "alugando",
     "illustrativeImages": [],
-    "realPhotoBadge": "Publicação da marca",
-    "photoNotice": "Fotografias publicadas no Instagram @alugandofesta. Consulte os serviços e condições com a equipe."
+    "realPhotoBadge": "",
+    "photoNotice": "",
+    "premium": {
+      "pageTitle": "Decoração de festas e aluguel de kits em Belém",
+      "verifiedImages": [
+        "alugando-logo.webp",
+        "alugando-floral.webp",
+        "alugando-mesa.webp",
+        "alugando-tema.webp"
+      ],
+      "galleryCta": "Ver decorações",
+      "heroAlt": "Decoração floral da Alugando Festa, com flores e painéis claros",
+      "aboutAlt": "Mesa de festa com decoração e detalhes de ambientação",
+      "serviceTitle": "Encontre a decoração ideal para sua festa.",
+      "serviceIntro": "De kits prontos a projetos personalizados, conheça as opções e peça um orçamento para a sua ocasião.",
+      "quoteTitle": "Vamos tirar sua festa do papel?",
+      "quoteIntro": "Conte o que está planejando. Em poucos cliques você prepara sua mensagem e conversa diretamente com a equipe no WhatsApp."
+    }
   }
 ]

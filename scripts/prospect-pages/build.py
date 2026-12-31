@@ -1,10 +1,13 @@
 import json,html,pathlib,shutil
+from premium import render as render_premium
 from urllib.parse import quote
 root=pathlib.Path(__file__).resolve().parent
 dist=root.parent.parent/'public'/'prospectos'; dist.mkdir(parents=True,exist_ok=True)
 assets=dist/'assets';assets.mkdir(exist_ok=True)
 shutil.copytree(root/'assets',assets,dirs_exist_ok=True)
 shutil.copy(root/'styles.css',dist/'styles.css')
+shutil.copy(root/'premium.css',dist/'premium.css')
+shutil.copy(root/'premium.js',dist/'premium.js')
 (dist/'robots.txt').write_text('User-agent: *\nDisallow: /\n')
 (dist/'index.html').write_text('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex,nofollow"><title>Apresentações comerciais | Alexandre Feio</title><body style="font-family:Arial;max-width:640px;margin:15vh auto;padding:24px"><h1>Apresentações comerciais</h1><p>Utilize o link fornecido por Alexandre Feio para conhecer a proposta da sua empresa.</p><a href="https://alexandrefeio.com.br">Conhecer Alexandre Feio</a></body></html>')
 wa_icon='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.45L3 20l1.03-4.32A8.5 8.5 0 1 1 20 11.5Z" stroke="currentColor" stroke-width="2"/><path d="M8.2 7.7c.4 4 2.1 5.9 6 7.1l1.5-1.7-2.5-1.2-.9 1a6 6 0 0 1-2.6-2.6l.9-.9-1.2-2.6-1.2.9Z" fill="currentColor"/></svg>'
@@ -52,5 +55,7 @@ for d in json.loads((root/'prospects.json').read_text()):
 <footer class="footer"><div class="wrap"><div class="footer-grid"><a class="brand" href="#inicio">{logo}</a><a href="{ig}" target="_blank" rel="noopener">@{e(d['instagram'])}</a><a href="{wa}" target="_blank" rel="noopener">WhatsApp</a></div><div class="fine">{name} · {area} · {notice}</div></div></footer>
 <a class="float" href="{wa}" target="_blank" rel="noopener" aria-label="Fale pelo WhatsApp">{wa_icon} {cta}</a>
 <script>document.getElementById('contact-form').addEventListener('submit',function(event){{event.preventDefault();const n=document.getElementById('name').value.trim();const s=document.getElementById('service').value;const d=document.getElementById('details').value.trim();window.open('{wa}?text='+encodeURIComponent('Olá! '+(n?'Meu nome é '+n+'. ':'')+'Gostaria de informações sobre '+s+'. '+d),'_blank','noopener,noreferrer');}})</script></body></html>'''
+ if d.get('premium'):
+  content=render_premium(d,share_tags)
  (dist/(d['slug']+'.html')).write_text(content)
  print(d['slug']+' OK')

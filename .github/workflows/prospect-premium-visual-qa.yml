@@ -1,0 +1,39 @@
+name: prospect-premium-visual-qa
+on:
+  pull_request:
+    paths:
+      - 'scripts/prospect-pages/**'
+      - 'public/prospectos/**'
+      - '.github/workflows/prospect-premium-visual-qa.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Regenerate static pages and verify tracked outputs
+        run: |
+          python3 scripts/prospect-pages/build.py
+          git diff --exit-code -- public/prospectos/alugando-festa.html public/prospectos/premium.css public/prospectos/premium.js
+      - name: Install pinned browser test library
+        run: |
+          npm install --prefix "$RUNNER_TEMP/prospect-qa" --no-audit --no-fund --ignore-scripts playwright@1.55.0
+          command -v google-chrome
+      - name: Test 7 widths, 200% zoom layout and no-JS fallback
+        env:
+          PROSPECT_QA_ARTIFACTS: ${{ runner.temp }}/prospect-shots
+          PROSPECT_QA_MODULES: ${{ runner.temp }}/prospect-qa/node_modules
+        run: |
+          PROSPECT_CHROME="$(command -v google-chrome)" node scripts/prospect-pages/test-premium.mjs
+      - name: Publish synthetic screenshots for visual review
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: prospect-premium-visual-qa
+          path: ${{ runner.temp }}/prospect-shots
+          if-no-files-found: ignore
+          retention-days: 3
