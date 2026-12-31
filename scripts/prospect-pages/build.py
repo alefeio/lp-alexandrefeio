@@ -26,7 +26,19 @@ for d in json.loads((root/'prospects.json').read_text()):
  options=''.join(f'<option>{e(n)}</option>' for n,t,img in d['services'])
  maps='https://www.google.com/maps/search/?api=1&query='+quote(d['map'])
  notice=d.get('photoNotice', 'Imagens ilustrativas de serviços e produtos.' if tone=='pet' else 'Imagens publicadas no Instagram da empresa.')
- content=f'''<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="description" content="{e(d['intro'])}"><title>{name} · {e(d['label'])}</title><link rel="stylesheet" href="/prospectos/styles.css"><style>:root{{--color:{d['color']};--dark:{d['dark']};--accent:{d['accent']};--light:{d['light']};--ink:{d['ink']}}}</style></head><body class="{tone}-tone">
+ share_tags=''
+ if share:=d.get('share'):
+  url='https://alexandrefeio.com.br/'+d['slug']; image='https://alexandrefeio.com.br'+asset(share['image'])
+  tags=[
+   ('property','og:type','website'),('property','og:locale','pt_BR'),('property','og:site_name',d['name']),
+   ('property','og:title',share['title']),('property','og:description',share['description']),('property','og:url',url),
+   ('property','og:image',image),('property','og:image:secure_url',image),('property','og:image:type',share['imageType']),
+   ('property','og:image:width',str(share['imageWidth'])),('property','og:image:height',str(share['imageHeight'])),
+   ('property','og:image:alt',share['imageAlt']),('name','twitter:card','summary_large_image'),
+   ('name','twitter:title',share['title']),('name','twitter:description',share['description']),
+   ('name','twitter:image',image),('name','twitter:image:alt',share['imageAlt'])]
+  share_tags=''.join(f'<meta {attr}="{key}" content="{e(val)}">' for attr,key,val in tags)
+ content=f'''<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="description" content="{e(d['intro'])}">{share_tags}<title>{name} · {e(d['label'])}</title><link rel="stylesheet" href="/prospectos/styles.css"><style>:root{{--color:{d['color']};--dark:{d['dark']};--accent:{d['accent']};--light:{d['light']};--ink:{d['ink']}}}</style></head><body class="{tone}-tone">
 <div class="top"><div class="wrap"><span>{area}</span><a href="{ig}" target="_blank" rel="noopener">Instagram · @{e(d['instagram'])}</a></div></div>
 <header class="header"><div class="wrap navigation"><a class="brand" href="#inicio">{logo}</a><nav aria-label="Menu principal"><a href="#servicos">Serviços</a><a href="#sobre">Sobre</a><a href="#galeria">Galeria</a><a href="#duvidas">Dúvidas</a><a class="btn" href="{a('Olá! Gostaria de mais informações.')}" target="_blank" rel="noopener">{wa_icon} WhatsApp</a></nav></div></header>
 <main id="inicio"><section class="hero"><div class="wrap hero-grid"><div class="hero-copy"><span class="eyebrow">{e(d['label'])}</span><h1>{e(d['headline'])}</h1><p>{e(d['intro'])}</p><div class="actions"><a class="btn accent" href="{a('Olá! Gostaria de mais informações.')}" target="_blank" rel="noopener">{wa_icon}{cta}</a><a class="btn outline" href="#servicos">Explorar serviços</a></div><div class="small-location">{area}</div></div><figure class="hero-media"><img src="{asset(d['hero'])}" alt="{e(d['heroAlt'])}" fetchpriority="high"><figcaption>{e(d['photoNote'])}</figcaption></figure></div></section>
