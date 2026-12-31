@@ -823,5 +823,122 @@
       ]
     ],
     "realPhotoBadge": "Publicação da marca"
+  },
+  {
+    "slug": "alugando-festa",
+    "name": "Alugando Festa",
+    "area": "Belém, PA",
+    "label": "DECORAÇÃO · LOCAÇÃO DE KITS · EVENTOS",
+    "headline": "Sua festa merece um cenário inesquecível.",
+    "intro": "Do aniversário ao casamento, da celebração em família ao evento corporativo. Encontre soluções de decoração e aluguel de kits para dar vida à sua ideia, com atendimento direto em Belém.",
+    "color": "#a72563",
+    "dark": "#5e1743",
+    "accent": "#68e0d0",
+    "light": "#fff1f6",
+    "ink": "#361c34",
+    "logo": "alugando-logo.webp",
+    "hero": "alugando-floral.webp",
+    "heroAlt": "Cenário floral em tons de branco e verde, publicação da Alugando Festa",
+    "photoNote": "Decoração publicada pela Alugando Festa · Instagram",
+    "cta": "Pedir meu orçamento",
+    "whatsapp": "5591985130306",
+    "instagram": "alugandofesta",
+    "location": "Atendimento em Belém, Pará. Consulte disponibilidade e endereço de retirada com a equipe.",
+    "map": "Alugando Festa Belém Pará",
+    "tagline": "Celebre do seu jeito, com cuidado em cada detalhe.",
+    "aboutTitle": "Uma década celebrando histórias.",
+    "about": "O perfil oficial da Alugando Festa apresenta 10 anos criando festas sociais e eventos corporativos, incluindo aniversários, casamentos, feiras, stands e lançamentos. A equipe também divulga aluguel de kits e projetos personalizados de acordo com a ocasião.",
+    "aboutImage": "alugando-mesa.webp",
+    "aboutCaption": "Composição de mesa publicada pela marca",
+    "highlights": [
+      [
+        "Kits de decoração",
+        "Escolha o tema e consulte as opções"
+      ],
+      [
+        "Festas sociais",
+        "Celebrações, aniversários e casamentos"
+      ],
+      [
+        "Eventos corporativos",
+        "Feiras, stands e lançamentos"
+      ]
+    ],
+    "services": [
+      [
+        "Aluguel de kits",
+        "Compartilhe a ocasião e o tema. Consulte os kits, itens disponíveis e condições de retirada e montagem.",
+        "alugando-tema.webp"
+      ],
+      [
+        "Aniversários e festas temáticas",
+        "Conte suas referências de cores, personagens e estilo para planejar a decoração.",
+        "alugando-tema.webp"
+      ],
+      [
+        "Casamentos e celebrações",
+        "Consulte opções de cenários, composições florais e decoração para sua data.",
+        "alugando-floral.webp"
+      ],
+      [
+        "Eventos corporativos",
+        "Informe a necessidade do seu evento, como feiras, stands e lançamentos. Consulte projetos e disponibilidade.",
+        "alugando-mesa.webp"
+      ]
+    ],
+    "galleryTitle": "Detalhes que transformam celebrações",
+    "gallery": [
+      [
+        "alugando-floral.webp",
+        "Cenário floral",
+        "Publicação da marca"
+      ],
+      [
+        "alugando-tema.webp",
+        "Decoração temática",
+        "Publicação da marca"
+      ],
+      [
+        "alugando-mesa.webp",
+        "Composição de mesa",
+        "Publicação da marca"
+      ]
+    ],
+    "faq": [
+      [
+        "Como pedir um orçamento?",
+        "Conte a data, local, tipo de evento e tema desejado. A equipe pode consultar disponibilidade e valores."
+      ],
+      [
+        "Posso alugar apenas o kit?",
+        "A marca oferece aluguel de kits. Consulte os itens, condições, retirada e montagem para a sua data."
+      ],
+      [
+        "Vocês fazem casamentos e eventos corporativos?",
+        "Sim, esses serviços são divulgados no perfil oficial. Consulte os detalhes para o seu projeto."
+      ],
+      [
+        "Posso escolher as cores e o tema?",
+        "Compartilhe suas referências e consulte as possibilidades de personalização com a equipe."
+      ]
+    ],
+    "steps": [
+      [
+        "Conte sua ideia",
+        "Envie data, local e tipo de celebração."
+      ],
+      [
+        "Conheça as opções",
+        "Converse sobre kits, temas e personalização."
+      ],
+      [
+        "Reserve sua data",
+        "Confirme valores, disponibilidade e condições com a equipe."
+      ]
+    ],
+    "tone": "alugando",
+    "illustrativeImages": [],
+    "realPhotoBadge": "Publicação da marca",
+    "photoNotice": "Fotografias publicadas no Instagram @alugandofesta. Consulte os serviços e condições com a equipe."
   }
 ]
