@@ -3,6 +3,7 @@ export const THANK_YOU_STORAGE_KEY = "af_thank_you";
 export interface ThankYouState {
   firstName?: string;
   confirmationSent?: boolean;
+  persisted?: boolean;
 }
 
 export const EMPTY_THANK_YOU_STATE: ThankYouState = {};
@@ -18,11 +19,14 @@ function parseThankYouState(raw: string): ThankYouState {
         ? parsed.firstName.trim().split(/\s+/)[0]
         : undefined;
 
-    if (!firstName && parsed.confirmationSent !== true) return EMPTY_THANK_YOU_STATE;
+    if (!firstName && parsed.confirmationSent !== true && parsed.persisted !== true) {
+      return EMPTY_THANK_YOU_STATE;
+    }
 
     return {
       ...(firstName ? { firstName } : {}),
       ...(parsed.confirmationSent === true ? { confirmationSent: true } : {}),
+      ...(parsed.persisted === true ? { persisted: true } : {}),
     };
   } catch {
     return EMPTY_THANK_YOU_STATE;

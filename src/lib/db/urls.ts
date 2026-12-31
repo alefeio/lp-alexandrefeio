@@ -375,6 +375,11 @@ export const COM_PROMO_1_AUTHORIZED_MIGRATIONS = [
   "20261202020000_com_promo_1_1_order_item_promotion_snapshot",
 ] as const;
 
+/** Migration COM-LEADS-1 autorizada para release emergencial (lista unitária). */
+export const COM_LEADS_1_AUTHORIZED_MIGRATIONS = [
+  "20261208010000_com_leads_1_contact_lead",
+] as const;
+
 export type AuthorizedProductionMigrateInput = {
   env?: Record<string, string | undefined>;
   /**

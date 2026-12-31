@@ -19,6 +19,7 @@ const valid = {
   objective: "criar-site",
   extra: "",
   startedAt: Date.now() - 5000,
+  submissionId: "11111111-1111-4111-8111-111111111111",
 };
 
 const prepared = prepareLead(valid);

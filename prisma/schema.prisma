@@ -1197,3 +1197,107 @@ model AiOperationReservation {
   @@index([requestId])
   @@map("ai_operation_reservation")
 }
+
+/// Contato comercial institucional (formulário do site). Separado de LandingPageLead.
+enum ContactLeadStatus {
+  NEW
+  IN_PROGRESS
+  QUALIFIED
+  PROPOSAL_SENT
+  CONVERTED
+  LOST
+  ARCHIVED
+}
+
+enum ContactNotificationKind {
+  ADMIN
+  CONFIRMATION
+}
+
+enum ContactNotificationStatus {
+  PENDING
+  PROCESSING
+  ACCEPTED
+  FAILED
+  UNKNOWN
+}
+
+model ContactLead {
+  id               String            @id @default(cuid())
+  submissionId     String            @unique
+  contentHash      String
+  name             String
+  company          String
+  whatsapp         String
+  whatsappDigits   String
+  email            String
+  objective        String
+  objectiveLabel   String
+  modality         String?
+  serviceName      String?
+  sourcePath       String?
+  attribution      Json?
+  status           ContactLeadStatus @default(NEW)
+  isTest           Boolean           @default(false)
+  nextContactAt    DateTime?
+  proposalCents    Int?
+  lostReason       String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  notifications    ContactLeadNotification[]
+  activities       ContactLeadActivity[]
+
+  @@index([status, createdAt])
+  @@index([isTest, createdAt])
+  @@index([email, createdAt])
+  @@index([createdAt])
+  @@map("contact_lead")
+}
+
+model ContactLeadNotification {
+  id                String                    @id @default(cuid())
+  leadId            String
+  lead              ContactLead               @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  kind              ContactNotificationKind
+  status            ContactNotificationStatus @default(PENDING)
+  providerMessageId String?
+  attemptCount      Int                       @default(0)
+  lastAttemptAt     DateTime?
+  lastError         String?
+  createdAt         DateTime                  @default(now())
+  updatedAt         DateTime                  @updatedAt
+
+  @@unique([leadId, kind], map: "contact_lead_notification_kind")
+  @@index([status, updatedAt])
+  @@map("contact_lead_notification")
+}
+
+model ContactLeadActivity {
+  id          String             @id @default(cuid())
+  leadId      String
+  lead        ContactLead        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  actorUserId String?
+  kind        String
+  body        String
+  fromStatus  ContactLeadStatus?
+  toStatus    ContactLeadStatus?
+  createdAt   DateTime           @default(now())
+
+  @@index([leadId, createdAt])
+  @@map("contact_lead_activity")
+}
+
+/// Rate limit durable para formulário institucional (sem IP em claro).
+model ContactLeadRateLimitBucket {
+  id           String   @id
+  namespace    String
+  hashedKey    String
+  windowBucket Int
+  count        Int      @default(0)
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+
+  @@unique([namespace, hashedKey, windowBucket], map: "contact_lead_rate_limit_bucket_key")
+  @@index([expiresAt])
+  @@map("contact_lead_rate_limit_bucket")
+}
