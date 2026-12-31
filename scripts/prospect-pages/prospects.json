@@ -576,5 +576,252 @@
       "auto-wash.webp"
     ],
     "photoNotice": "Fotografias ilustrativas de serviços de estética automotiva."
+  },
+  {
+    "slug": "a-festa-e-sua",
+    "name": "A Festa É Sua",
+    "area": "Belém, PA",
+    "label": "DECORAÇÃO DE FESTAS · CENÁRIOS · CELEBRAÇÕES",
+    "headline": "A festa é sua. Os detalhes fazem a magia.",
+    "intro": "Decoração de festas para transformar ideias em cenários cheios de personalidade. Conte sobre a ocasião, suas referências e o ambiente que deseja criar. Consulte a disponibilidade para sua data.",
+    "color": "#087f9b",
+    "dark": "#03465b",
+    "accent": "#ffe24d",
+    "light": "#eaf9fc",
+    "ink": "#123b48",
+    "logo": "festa-logo.webp",
+    "hero": "festa-hero.webp",
+    "heroAlt": "Inspiração de decoração colorida de festa com balões e mesa temática",
+    "photoNote": "Imagem ilustrativa · inspirações de decoração",
+    "cta": "Consultar minha data",
+    "whatsapp": "5591986421168",
+    "instagram": "afestaesuadecor",
+    "location": "Atendimento em Belém, PA",
+    "map": "Belém Pará",
+    "tagline": "Uma festa que combina com a sua história.",
+    "aboutTitle": "Cada comemoração merece um cenário especial.",
+    "about": "A Festa É Sua se apresenta como especialista em decoração de festas. Para planejar o seu evento, compartilhe a data, o local, o estilo e as referências que você imaginou. A equipe poderá apresentar os serviços disponíveis e orientar sobre as possibilidades para sua celebração.",
+    "aboutImage": "festa-detalhe.webp",
+    "aboutCaption": "Inspiração ilustrativa de decoração de festa",
+    "highlights": [
+      [
+        "Decoração de festas",
+        "Consulte opções para sua ocasião"
+      ],
+      [
+        "Sua ideia, sua história",
+        "Compartilhe tema e referências"
+      ],
+      [
+        "Contato direto",
+        "Converse com a equipe de Belém"
+      ]
+    ],
+    "services": [
+      [
+        "Decoração de festas",
+        "Conte que tipo de celebração você deseja organizar e consulte os estilos de decoração disponíveis.",
+        "festa-hero.webp"
+      ],
+      [
+        "Inspirações temáticas",
+        "Envie referências de cores, tema e ambiente. Consulte a equipe sobre as possibilidades de composição.",
+        "festa-detalhe.webp"
+      ],
+      [
+        "Cenários e detalhes",
+        "Compartilhe as dimensões e as características do local para que a equipe possa orientar a decoração.",
+        "festa-color.webp"
+      ],
+      [
+        "Planejamento de sua data",
+        "Informe o dia, horário e local e solicite uma proposta para a sua comemoração.",
+        "festa-hero.webp"
+      ]
+    ],
+    "galleryTitle": "Inspirações para celebrar com personalidade",
+    "gallery": [
+      [
+        "festa-hero.webp",
+        "Paletas alegres e temáticas",
+        "Imagem ilustrativa"
+      ],
+      [
+        "festa-detalhe.webp",
+        "Cores suaves e detalhes",
+        "Imagem ilustrativa"
+      ],
+      [
+        "festa-color.webp",
+        "Composição de celebração",
+        "Imagem ilustrativa"
+      ]
+    ],
+    "faq": [
+      [
+        "Como consulto minha data?",
+        "Envie a data, horário e local da festa pelo WhatsApp para que a equipe possa verificar disponibilidade."
+      ],
+      [
+        "Como escolher a decoração?",
+        "Compartilhe tema, cores e referências que gostou; a equipe poderá orientar as possibilidades."
+      ],
+      [
+        "Como consultar o orçamento?",
+        "Informe o tipo de evento, local e referências. Confirme com a equipe serviços incluídos, valores e condições."
+      ],
+      [
+        "Vocês atendem em Belém?",
+        "Sim, o canal oficial divulga atendimento da equipe de Belém. Confirme informações sobre o local do seu evento."
+      ]
+    ],
+    "steps": [
+      [
+        "Conte o que vai celebrar",
+        "Envie a ocasião, data e local."
+      ],
+      [
+        "Compartilhe suas ideias",
+        "Envie referências de tema e estilo."
+      ],
+      [
+        "Combine os detalhes",
+        "Consulte disponibilidade, orçamento e serviços."
+      ]
+    ],
+    "tone": "festa",
+    "illustrativeImages": [
+      "festa-hero.webp",
+      "festa-color.webp",
+      "festa-detalhe.webp"
+    ],
+    "photoNotice": "Fotografias ilustrativas de decoração; portfólio disponível no Instagram."
+  },
+  {
+    "slug": "pet-e-gato",
+    "name": "Pet & Gatô",
+    "area": "São Brás · Nazaré · Belém, PA",
+    "label": "BANHO & TOSA · PET SHOP · ATENDIMENTO VETERINÁRIO",
+    "headline": "Carinho em cada patinha.",
+    "intro": "Banho e tosa, rações, acessórios e atendimento veterinário para cães e gatos. Encontre os serviços e converse com a unidade mais conveniente para a rotina do seu pet em Belém.",
+    "color": "#c71e6c",
+    "dark": "#6d113c",
+    "accent": "#ffe34c",
+    "light": "#fff0f6",
+    "ink": "#3f2030",
+    "logo": "petgato-logo.webp",
+    "hero": "pet-bath.webp",
+    "heroAlt": "Cão recebendo banho profissional (imagem ilustrativa)",
+    "photoNote": "Imagem ilustrativa de banho e tosa",
+    "cta": "Agendar em São Brás",
+    "whatsapp": "5591983877169",
+    "instagram": "petegato",
+    "location": "Unidades São Brás (Tv. Quatorze de Abril, 1269) e Nazaré (Alcindo Cacela, 1848) · Belém",
+    "map": "Pet & Gatô Pet Shop São Brás Travessa Quatorze de Abril 1269 Belém PA",
+    "tagline": "Cuidado e carinho em cada visita.",
+    "aboutTitle": "Um lugar para o seu melhor amigo.",
+    "about": "A Pet & Gatô divulga banho e tosa, rações e acessórios, consultas veterinárias, exames laboratoriais, farmácia pet e transporte pet. Consulte a unidade de sua preferência para conhecer as opções e disponibilidade. O principal atendimento desta página encaminha para São Brás.",
+    "aboutImage": "petgato-tosa.jpg",
+    "aboutCaption": "Publicação da própria marca divulgando tosa bebê",
+    "highlights": [
+      [
+        "Banho & tosa",
+        "Consulte opções para o seu pet"
+      ],
+      [
+        "Pet shop",
+        "Rações, brinquedos e acessórios"
+      ],
+      [
+        "Duas unidades",
+        "São Brás e Nazaré"
+      ]
+    ],
+    "services": [
+      [
+        "Banho e tosa",
+        "Informe o porte, raça e tipo de serviço desejado para consultar os horários.",
+        "pet-bath.webp"
+      ],
+      [
+        "Pet shop",
+        "Consulte rações, brinquedos, itens de higiene e acessórios disponíveis.",
+        "pet-play.webp"
+      ],
+      [
+        "Atendimento veterinário",
+        "Verifique com a equipe a disponibilidade de consultas e exames laboratoriais. Atendimento não é orientação de urgência.",
+        "petgato-vet.jpg"
+      ],
+      [
+        "Táxi Pet",
+        "Consulte os bairros atendidos, valores e agendamento do transporte para serviços.",
+        "pet-travel.webp"
+      ]
+    ],
+    "galleryTitle": "Carinho no visual do seu pet",
+    "gallery": [
+      [
+        "petgato-tosa.jpg",
+        "Tosa bebê",
+        "Publicação da marca"
+      ],
+      [
+        "petgato-antes.jpg",
+        "Antes e depois da tosa",
+        "Publicação da marca"
+      ],
+      [
+        "pet-bath.webp",
+        "Banho e cuidado",
+        "Imagem ilustrativa"
+      ]
+    ],
+    "faq": [
+      [
+        "Como agendar o serviço?",
+        "Envie informações sobre o pet, a unidade e a necessidade de atendimento. A equipe confirma os horários."
+      ],
+      [
+        "Vocês oferecem atendimento veterinário?",
+        "O perfil divulga consultas veterinárias e exames laboratoriais. Consulte a disponibilidade e a unidade."
+      ],
+      [
+        "Há Táxi Pet?",
+        "Sim, o perfil da empresa divulga o serviço. Consulte horários, bairros e valores."
+      ],
+      [
+        "Como contato a unidade Nazaré?",
+        "Use a opção de contato da unidade Nazaré nesta página ou os canais oficiais."
+      ]
+    ],
+    "steps": [
+      [
+        "Escolha o serviço",
+        "Banho e tosa, pet shop, atendimento veterinário ou Táxi Pet."
+      ],
+      [
+        "Informe seu pet",
+        "Converse sobre o porte, o serviço e a unidade."
+      ],
+      [
+        "Combine a visita",
+        "Confirme valores e horário com a equipe."
+      ]
+    ],
+    "tone": "petgato",
+    "illustrativeImages": [
+      "pet-bath.webp",
+      "pet-play.webp",
+      "pet-travel.webp"
+    ],
+    "photoNotice": "Publicações da marca e imagens ilustrativas identificadas.",
+    "extraContacts": [
+      [
+        "WhatsApp Nazaré",
+        "https://wa.me/5591992128608"
+      ]
+    ],
+    "realPhotoBadge": "Publicação da marca"
   }
 ]
